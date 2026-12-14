@@ -3,6 +3,7 @@ import { getSettings } from '../lib/settings.js';
 import { addDays, addHours } from '../lib/time.js';
 import { notifyCustomer } from '../lib/notify.js';
 import { config } from '../config.js';
+import { randomCode } from '../lib/util.js';
 
 export const JENIS_LABEL = { DISKON: 'Diskon', BONUS_UPGRADE: 'Bonus / upgrade', POIN_EKSTRA: 'Poin ekstra', LINTAS_BRAND: 'Lintas brand' };
 
@@ -39,15 +40,33 @@ export async function kirimPenawaranJatuhTempo() {
   return list.length;
 }
 
+// Voucher unik per penerima: semua jenis kecuali poin ekstra memakai kode yang diverifikasi CS.
+export const pakaiVoucher = (c) => c.jenisPenawaran !== 'POIN_EKSTRA';
+export const awalanVoucher = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+
+// Membuat kode unik (mis. HEMAT20-7KQ2) untuk penawaran yang diklaim. Aman dipanggil berulang.
+export async function pastikanKodeVoucher(p) {
+  if (p.kodeVoucher || p.status !== 'DIKLAIM' || !pakaiVoucher(p.campaign)) return p;
+  const awalan = awalanVoucher(p.campaign.kodeVoucher) || 'PROMO';
+  for (let i = 0; i < 5; i++) {
+    try {
+      await prisma.penawaran.updateMany({ where: { id: p.id, kodeVoucher: null }, data: { kodeVoucher: `${awalan}-${randomCode(4)}` } });
+      break;
+    } catch (e) { if (e.code !== 'P2002') throw e; }
+  }
+  return prisma.penawaran.findUnique({ where: { id: p.id }, include: { campaign: true } });
+}
+
 // Statistik per campaign: terkirim, diklaim, kembali aktif (BR-25).
 export async function statistik(campaignId) {
   const s = await getSettings();
-  const list = await prisma.penawaran.findMany({ where: { campaignId }, select: { customerId: true, dikirimPada: true, status: true } });
+  const list = await prisma.penawaran.findMany({ where: { campaignId }, select: { customerId: true, dikirimPada: true, status: true, dipakaiPada: true, transaksiVoucher: { select: { nilai: true } } } });
   let kembali = 0;
   for (const p of list) {
     const t = await prisma.transaksi.findFirst({ where: { customerId: p.customerId, dibatalkanPada: null, tanggal: { gte: p.dikirimPada, lte: addDays(p.dikirimPada, s['BR-25']) } }, select: { id: true } });
     if (t) kembali++;
   }
   const terkirim = list.filter((p) => p.dikirimPada <= new Date()).length;
-  return { penerima: list.length, terkirim, diklaim: list.filter((p) => p.status === 'DIKLAIM').length, kembaliAktif: kembali };
+  return { penerima: list.length, terkirim, diklaim: list.filter((p) => p.status === 'DIKLAIM').length, kembaliAktif: kembali,
+    dipakai: list.filter((p) => p.dipakaiPada).length, nilaiVoucher: list.reduce((n, p) => n + (p.transaksiVoucher?.nilai || 0), 0) };
 }

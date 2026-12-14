@@ -4,7 +4,7 @@ import { ah, bad, notFound, int } from '../lib/http.js';
 import { requireAdmin } from '../lib/auth.js';
 import { actorOf, logAktivitas } from '../lib/log.js';
 import { draftCampaign, llmAktif } from '../lib/llm.js';
-import { buatPenawaran, statistik, whereTarget } from '../services/campaign.js';
+import { buatPenawaran, statistik, whereTarget, awalanVoucher } from '../services/campaign.js';
 
 // FR-F1–F9: campaign dan template reaktivasi.
 const r = Router();
@@ -25,7 +25,7 @@ function data(b) {
     nama, jenis, segmenTarget: jenis === 'REAKTIVASI' ? (segmenTarget.length ? segmenTarget : ['TIDAK_AKTIF']) : segmenTarget,
     brandTarget: ['UNI_SMILES', 'UNI_GIFT_STUDIO'].includes(b.brandTarget) ? b.brandTarget : null, jenisPenawaran: b.jenisPenawaran,
     materiJudul: String(b.materiJudul || '').trim().slice(0, 120), materiIsi: String(b.materiIsi || '').trim().slice(0, 2000),
-    kodeVoucher: b.kodeVoucher?.trim().toUpperCase() || null, poinEkstra, goldLebihDulu: jenis === 'CAMPAIGN' && Boolean(b.goldLebihDulu),
+    kodeVoucher: b.jenisPenawaran === 'POIN_EKSTRA' ? null : awalanVoucher(b.kodeVoucher) || null, poinEkstra, goldLebihDulu: jenis === 'CAMPAIGN' && Boolean(b.goldLebihDulu),
   };
 }
 
@@ -70,7 +70,7 @@ async function ambil(req) {
 }
 r.get('/:id', ah(async (req, res) => {
   const c = await ambil(req);
-  const penawaran = await prisma.penawaran.findMany({ where: { campaignId: c.id }, include: { customer: { select: { id: true, nama: true, tier: true, segmen: true } } }, orderBy: { dikirimPada: 'asc' }, take: 300 });
+  const penawaran = await prisma.penawaran.findMany({ where: { campaignId: c.id }, include: { customer: { select: { id: true, nama: true, tier: true, segmen: true } }, transaksiVoucher: { select: { nomorPesanan: true, nilai: true } } }, orderBy: { dikirimPada: 'asc' }, take: 300 });
   res.json({ campaign: { ...c, statistik: await statistik(c.id) }, penawaran });
 }));
 

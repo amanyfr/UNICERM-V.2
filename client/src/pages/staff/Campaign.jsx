@@ -5,7 +5,7 @@ import { StaffShell } from '../../components/Shells.jsx';
 import { useApi, Loading, Modal, Field, Confirm, Empty, useToast, TierBadge, SegmenBadge } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import Orb from '../../components/Orb.jsx';
-import { L, tgl } from '../../format.js';
+import { L, tgl, angka } from '../../format.js';
 
 const SEG = ['LOYAL', 'REGULER', 'BARU', 'BERISIKO', 'TIDAK_AKTIF', 'PROSPEK'];
 const WARNA = { DRAFT: '', DISETUJUI: 'info', TERKIRIM: 'ok' };
@@ -33,7 +33,7 @@ function Editor({ awal, reaktivasi, onClose, onSaved }) {
           <Field label="Jenis penawaran"><select className="select" value={f.jenisPenawaran} onChange={set('jenisPenawaran')}>{Object.entries(L.penawaran).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
           <Field label="Brand"><select className="select" value={f.brandTarget || ''} onChange={set('brandTarget')}><option value="">Semua brand</option><option value="UNI_GIFT_STUDIO">Uni Gift Studio</option><option value="UNI_SMILES">Uni-Smiles</option></select></Field>
           {f.jenisPenawaran === 'POIN_EKSTRA' ? <Field label="Poin ekstra"><input className="input" type="number" min={1} value={f.poinEkstra || ''} onChange={set('poinEkstra')} /></Field>
-            : <Field label="Kode voucher" hint="opsional"><input className="input mono" value={f.kodeVoucher || ''} onChange={(e) => setF({ ...f, kodeVoucher: e.target.value.toUpperCase() })} /></Field>}
+            : <Field label="Awalan kode voucher" hint="tiap customer dapat kode unik"><input className="input mono" placeholder="HEMAT20" maxLength={12} value={f.kodeVoucher || ''} onChange={(e) => setF({ ...f, kodeVoucher: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} /></Field>}
         </div>
         {!reaktivasi && <label className="check"><input type="checkbox" checked={f.goldLebihDulu} onChange={set('goldLebihDulu')} />Gold menerima lebih dulu (tier lain 48 jam kemudian)</label>}
         <div className="card flat" style={{ background: 'rgba(255,255,255,.6)' }}>
@@ -64,7 +64,7 @@ export function CampaignList({ reaktivasi }) {
             <p className="small muted" style={{ margin: 0 }}>{c.materiJudul}</p>
             <div className="row wrap" style={{ gap: 6 }}>{c.segmenTarget.map((s) => <SegmenBadge key={s} s={s} />)}</div>
             <div className="row wrap small muted" style={{ gap: 16, marginTop: 'auto' }}>
-              {c.status === 'TERKIRIM' || reaktivasi ? <><span><strong style={{ color: 'var(--ink)' }}>{c.statistik.terkirim}</strong> terkirim</span><span><strong style={{ color: 'var(--ink)' }}>{c.statistik.diklaim}</strong> diklaim</span><span><strong style={{ color: 'var(--ink)' }}>{c.statistik.kembaliAktif}</strong> kembali bertransaksi</span></> : <span>Perkiraan {c.perkiraanPenerima} penerima</span>}
+              {c.status === 'TERKIRIM' || reaktivasi ? <><span><strong style={{ color: 'var(--ink)' }}>{c.statistik.terkirim}</strong> terkirim</span><span><strong style={{ color: 'var(--ink)' }}>{c.statistik.diklaim}</strong> diklaim</span>{c.jenisPenawaran !== 'POIN_EKSTRA' && <span><strong style={{ color: 'var(--ink)' }}>{c.statistik.dipakai}</strong> dipakai</span>}<span><strong style={{ color: 'var(--ink)' }}>{c.statistik.kembaliAktif}</strong> kembali bertransaksi</span></> : <span>Perkiraan {c.perkiraanPenerima} penerima</span>}
             </div>
           </Link>
         ))}</div>
@@ -97,16 +97,17 @@ export function CampaignDetail() {
       </>}>
       <div className="grid g-side">
         <div className="stack">
-          <div className="grid g4">
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
             <div className="card tight stat"><span className="l">Penerima</span><span className="v">{st.penerima}</span></div>
             <div className="card tight stat"><span className="l">Terkirim</span><span className="v">{st.terkirim}</span></div>
             <div className="card tight stat"><span className="l">Diklaim</span><span className="v">{st.diklaim}</span><span className="tiny muted">{st.terkirim ? Math.round((st.diklaim / st.terkirim) * 100) : 0}%</span></div>
+            {c.jenisPenawaran !== 'POIN_EKSTRA' && <div className="card tight stat"><span className="l">Voucher dipakai</span><span className="v">{st.dipakai}</span><span className="tiny muted">{st.diklaim ? Math.round((st.dipakai / st.diklaim) * 100) : 0}% dari diklaim{st.nilaiVoucher ? ` · Rp${angka(st.nilaiVoucher)}` : ''}</span></div>}
             <div className="card tight stat"><span className="l">Kembali bertransaksi</span><span className="v">{st.kembaliAktif}</span><span className="tiny muted">dalam 30 hari</span></div>
           </div>
           <div className="card">
             <h2 className="h3" style={{ marginBottom: 8 }}>Penerima</h2>
-            {data.penawaran.length === 0 ? <Empty title={rk ? 'Belum ada penerima' : 'Belum dikirim'} icon="mega" /> : <div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th>Tier</th><th>Dikirim</th><th>Status</th></tr></thead>
-              <tbody>{data.penawaran.map((p) => <tr key={p.id}><td><Link to={`/admin/customer/${p.customer.id}`}>{p.customer.nama}</Link></td><td><TierBadge tier={p.customer.tier} /></td><td className="small">{tgl(p.dikirimPada)}{new Date(p.dikirimPada) > new Date() && <span className="badge warn" style={{ marginLeft: 6 }}>terjadwal</span>}</td><td><span className={`badge ${p.status === 'DIKLAIM' ? 'ok' : p.status === 'KEDALUWARSA' ? '' : 'info'}`}>{{ TERKIRIM: 'Terkirim', DIKLAIM: 'Diklaim', KEDALUWARSA: 'Kedaluwarsa' }[p.status]}</span></td></tr>)}</tbody></table></div>}
+            {data.penawaran.length === 0 ? <Empty title={rk ? 'Belum ada penerima' : 'Belum dikirim'} icon="mega" /> : <div className="table-wrap"><table className="table"><thead><tr><th>Customer</th><th>Tier</th><th>Dikirim</th><th>Kode</th><th>Status</th></tr></thead>
+              <tbody>{data.penawaran.map((p) => <tr key={p.id}><td><Link to={`/admin/customer/${p.customer.id}`}>{p.customer.nama}</Link></td><td><TierBadge tier={p.customer.tier} /></td><td className="small">{tgl(p.dikirimPada)}{new Date(p.dikirimPada) > new Date() && <span className="badge warn" style={{ marginLeft: 6 }}>terjadwal</span>}</td><td className="mono small">{p.kodeVoucher || '—'}</td><td>{p.dipakaiPada ? <span className="badge dark" title={p.transaksiVoucher ? `Pesanan ${p.transaksiVoucher.nomorPesanan}` : undefined}>Dipakai</span> : <span className={`badge ${p.status === 'DIKLAIM' ? 'ok' : p.status === 'KEDALUWARSA' ? '' : 'info'}`}>{{ TERKIRIM: 'Terkirim', DIKLAIM: 'Diklaim', KEDALUWARSA: 'Kedaluwarsa' }[p.status]}</span>}</td></tr>)}</tbody></table></div>}
           </div>
         </div>
         <div className="stack">
@@ -115,7 +116,7 @@ export function CampaignDetail() {
             <span className="badge dark">{L.penawaran[c.jenisPenawaran]}</span>
             <h2 className="h2" style={{ margin: '10px 0 6px' }}>{c.materiJudul}</h2>
             <p className="muted" style={{ margin: 0 }}>{c.materiIsi}</p>
-            {c.kodeVoucher && <p className="mono" style={{ fontWeight: 700, margin: '10px 0 0' }}>{c.kodeVoucher}</p>}
+            {c.jenisPenawaran !== 'POIN_EKSTRA' && <p className="small" style={{ margin: '10px 0 0' }}>Kode unik per customer, contoh <span className="mono" style={{ fontWeight: 700 }}>{c.kodeVoucher || 'PROMO'}-7KQ2</span></p>}
             {c.poinEkstra && <p style={{ fontWeight: 700, margin: '10px 0 0' }}>+{c.poinEkstra} poin di transaksi berikutnya</p>}
           </div>
           <div className="card small col" style={{ gap: 8 }}>

@@ -212,11 +212,27 @@ async function main() {
   }
   await prisma.penawaran.updateMany({ where: { campaignId: c1.id, status: 'DIKLAIM' }, data: { diklaimPada: hariLalu(3) } });
   const c2 = await prisma.campaign.create({ data: { nama: 'Diskon Hampers Imlek', segmenTarget: ['LOYAL', 'BARU'], brandTarget: 'UNI_GIFT_STUDIO', jenisPenawaran: 'DISKON', kodeVoucher: 'IMLEK15', status: 'DRAFT',
-    materiJudul: 'Diskon 15% hampers Imlek', materiIsi: 'Rayakan Imlek dengan hampers spesial. Pakai kode IMLEK15 untuk diskon 15% di Uni Gift Studio. Berlaku untuk pemesanan lewat WhatsApp, Shopee, dan TikTok Shop.' } });
+    materiJudul: 'Diskon 15% hampers Imlek', materiIsi: 'Rayakan Imlek dengan hampers spesial. Klaim penawaran ini untuk mendapat kode voucher pribadi diskon 15% di Uni Gift Studio, lalu tunjukkan ke CS saat memesan.' } });
   const c3 = await prisma.campaign.create({ data: { nama: 'Kami Kangen Kamu', jenis: 'REAKTIVASI', segmenTarget: ['TIDAK_AKTIF'], jenisPenawaran: 'DISKON', kodeVoucher: 'BALIK20', status: 'DISETUJUI', disetujuiOlehId: admin.id, disetujuiPada: hariLalu(30),
-    materiJudul: 'Kami kangen, ini diskon 20% untukmu', materiIsi: 'Sudah lama tidak mampir! Pakai kode BALIK20 untuk diskon 20% di pesanan berikutnya, berlaku 30 hari.' } });
+    materiJudul: 'Kami kangen, ini diskon 20% untukmu', materiIsi: 'Sudah lama tidak mampir! Klaim penawaran ini untuk mendapat kode voucher pribadi diskon 20% di pesanan berikutnya, berlaku 30 hari.' } });
   const tdk = await prisma.customer.findMany({ where: { segmen: 'TIDAK_AKTIF' } });
   for (const t of tdk) { const dk = hariLalu(16); await prisma.penawaran.create({ data: { campaignId: c3.id, customerId: t.id, dikirimPada: dk, emailTerkirimPada: dk, berlakuSampai: addDays(dk, 30) } }); }
+  // Campaign voucher yang sudah dikirim: tiap penerima yang mengklaim mendapat kode unik, sebagian sudah dipakai.
+  const kirim4 = hariLalu(10);
+  const c4 = await prisma.campaign.create({ data: { nama: 'Diskon Photobooth Wisuda', segmenTarget: ['LOYAL'], brandTarget: 'UNI_SMILES', jenisPenawaran: 'DISKON', kodeVoucher: 'WISUDA10', status: 'TERKIRIM',
+    materiJudul: 'Diskon 10% photobooth wisuda', materiIsi: 'Musim wisuda tiba! Klaim penawaran ini untuk kode voucher pribadi diskon 10% sewa photobooth Uni-Smiles. Tunjukkan kodenya ke CS saat booking.',
+    disetujuiOlehId: admin.id, disetujuiPada: hariLalu(11), tanggalKirim: kirim4, dibuatPada: hariLalu(12) } });
+  const target4 = await prisma.customer.findMany({ where: { segmen: 'LOYAL' } });
+  const ikut4 = target4.some((t) => t.id === rina.id) ? target4 : [...target4, await prisma.customer.findUnique({ where: { id: rina.id } })];
+  for (const t of ikut4) {
+    const r = rnd();
+    const klaim = t.id === rina.id || r < 0.6;
+    const pakai = t.id !== rina.id && r < 0.3;
+    const trx = pakai ? await prisma.transaksi.findFirst({ where: { customerId: t.id, tanggal: { gte: kirim4 } }, orderBy: { tanggal: 'desc' } }) : null;
+    await prisma.penawaran.create({ data: { campaignId: c4.id, customerId: t.id, dikirimPada: kirim4, emailTerkirimPada: kirim4, berlakuSampai: addDays(kirim4, 30),
+      status: klaim ? 'DIKLAIM' : 'TERKIRIM', diklaimPada: klaim ? hariLalu(8) : null, kodeVoucher: klaim ? `WISUDA10-${randomCode(4)}` : null,
+      dipakaiPada: pakai ? hariLalu(5) : null, dipakaiOlehId: pakai ? dewi.id : null, transaksiVoucherId: trx?.id ?? null } });
+  }
   await prisma.campaign.create({ data: { nama: 'Ayo Coba Lagi', jenis: 'REAKTIVASI', segmenTarget: ['BERISIKO'], jenisPenawaran: 'POIN_EKSTRA', poinEkstra: 75, status: 'DRAFT',
     materiJudul: 'Poin ekstra menantimu', materiIsi: 'Klaim penawaran ini dan dapatkan 75 poin ekstra di transaksi berikutnya.' } });
 

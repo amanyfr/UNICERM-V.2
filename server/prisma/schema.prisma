@@ -213,6 +213,7 @@ model User {
   tiketDitangani  Tiket[]      @relation("TiketPenangan")
   campaignDisetujui Campaign[] @relation("CampaignPenyetuju")
   penukaranDiverifikasi Penukaran[] @relation("PenukaranVerifikator")
+  voucherDiverifikasi Penawaran[] @relation("VoucherVerifikator")
   batchImpor      BatchImpor[]
 
   @@map("users")
@@ -343,6 +344,8 @@ model Transaksi {
   batchImpor          BatchImpor?          @relation(fields: [batchImporId], references: [id])
   dibatalkanPada      DateTime?            @map("dibatalkan_pada")
   dibuatPada          DateTime             @default(now()) @map("dibuat_pada")
+
+  voucherDipakai Penawaran[]
 
   @@unique([kanal, nomorPesanan])
   @@index([usernameMarketplace])
@@ -515,6 +518,12 @@ model Penawaran {
   pengingatDikirimPada   DateTime?       @map("pengingat_dikirim_pada")
   berlakuSampai          DateTime        @map("berlaku_sampai")
   transaksiPoinEkstraId  Int?            @map("transaksi_poin_ekstra_id")
+  kodeVoucher            String?         @unique @map("kode_voucher")
+  dipakaiPada            DateTime?       @map("dipakai_pada")
+  dipakaiOlehId          Int?            @map("dipakai_oleh")
+  dipakaiOleh            User?           @relation("VoucherVerifikator", fields: [dipakaiOlehId], references: [id])
+  transaksiVoucherId     Int?            @map("transaksi_voucher_id")
+  transaksiVoucher       Transaksi?      @relation(fields: [transaksiVoucherId], references: [id])
 
   @@unique([campaignId, customerId])
   @@map("penawaran")

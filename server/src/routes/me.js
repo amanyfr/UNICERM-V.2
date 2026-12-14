@@ -9,6 +9,7 @@ import { addDays, wibYear, HOUR } from '../lib/time.js';
 import { logAktivitas } from '../lib/log.js';
 import { notifyCustomer, notifyUsers } from '../lib/notify.js';
 import { ubahPoin, withTx } from '../services/poin.js';
+import { pastikanKodeVoucher } from '../services/campaign.js';
 import { hubungkanWhatsapp, hubungkanTiket, prosesKlaim } from '../services/linking.js';
 import { KATEGORI_LABEL } from '../services/rules.js';
 
@@ -207,19 +208,21 @@ function penawaranOut(p) {
   return {
     id: p.id, status: p.status, dikirimPada: p.dikirimPada, berlakuSampai: p.berlakuSampai, diklaimPada: p.diklaimPada,
     judul: c.materiJudul || c.nama, isi: c.materiIsi, jenisPenawaran: c.jenisPenawaran, brand: c.brandTarget, reaktivasi: c.jenis === 'REAKTIVASI',
-    kodeVoucher: p.status === 'DIKLAIM' ? c.kodeVoucher : null, poinEkstra: c.poinEkstra, poinEkstraMasuk: Boolean(p.transaksiPoinEkstraId),
+    kodeVoucher: p.status === 'DIKLAIM' ? p.kodeVoucher : null, dipakaiPada: p.dipakaiPada, poinEkstra: c.poinEkstra, poinEkstraMasuk: Boolean(p.transaksiPoinEkstraId),
   };
 }
 r.get('/penawaran', ah(async (req, res) => {
   const list = await prisma.penawaran.findMany({ where: wherePenawaranTerlihat(req.user.id), include: { campaign: true }, orderBy: { dikirimPada: 'desc' } });
-  res.json({ penawaran: list.map(penawaranOut) });
+  const lengkap = [];
+  for (const p of list) lengkap.push(await pastikanKodeVoucher(p)); // penawaran lama yang diklaim sebelum ada kode unik
+  res.json({ penawaran: lengkap.map(penawaranOut) });
 }));
 r.post('/penawaran/:id/klaim', ah(async (req, res) => {
   const p = await prisma.penawaran.findFirst({ where: { id: int(req.params.id), ...wherePenawaranTerlihat(req.user.id) }, include: { campaign: true } });
   if (!p) throw notFound('Penawaran tidak ditemukan');
-  if (p.status === 'DIKLAIM') return res.json({ penawaran: penawaranOut(p) });
+  if (p.status === 'DIKLAIM') return res.json({ penawaran: penawaranOut(await pastikanKodeVoucher(p)) });
   if (p.status === 'KEDALUWARSA' || p.berlakuSampai < new Date()) throw bad('Penawaran sudah kedaluwarsa');
-  const u = await prisma.penawaran.update({ where: { id: p.id }, data: { status: 'DIKLAIM', diklaimPada: new Date() }, include: { campaign: true } });
+  const u = await pastikanKodeVoucher(await prisma.penawaran.update({ where: { id: p.id }, data: { status: 'DIKLAIM', diklaimPada: new Date() }, include: { campaign: true } }));
   await logAktivitas(pelaku(req), 'mengklaim penawaran', 'Penawaran', p.id, { campaign: p.campaign.nama });
   res.json({ penawaran: penawaranOut(u) });
 }));

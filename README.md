@@ -4,7 +4,7 @@ CRM berbasis AI untuk dua brand Uni Inside Media: **Uni-Smiles** (photobooth) da
 
 Isi aplikasi:
 - **Customer**: Uni Bot (chat 24 jam), tiket keluhan, poin dan tier, tukar benefit, klaim pesanan marketplace, penawaran, dan notifikasi.
-- **CS**: antrean tiket, mencatat tiket dari WhatsApp atau marketplace, verifikasi kode penukaran, data customer (kontak disamarkan), transaksi WhatsApp, dan dashboard tiket.
+- **CS**: antrean tiket, mencatat tiket dari WhatsApp atau marketplace, verifikasi kode penukaran poin dan voucher campaign (kode unik per customer, sekali pakai), data customer (kontak disamarkan), transaksi WhatsApp, dan dashboard tiket.
 - **Admin**: semua menu CS, ditambah ringkasan, customer, lead, impor Shopee/TikTok, basis pengetahuan, benefit, campaign dan reaktivasi, akun internal, pengaturan aturan bisnis (BR), log aktivitas, dan proses terjadwal.
 
 ## Teknologi

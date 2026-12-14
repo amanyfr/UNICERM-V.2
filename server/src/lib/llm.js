@@ -129,21 +129,21 @@ Kebijakan:\n${hits.map((h) => h.e.jawaban).join('\n') || '(gunakan solusi umum: 
 
 const LABEL_SEGMEN = { PROSPEK: 'prospek', TIDAK_AKTIF: 'pelanggan yang sudah lama tidak belanja', BERISIKO: 'pelanggan yang mulai jarang belanja', BARU: 'pelanggan baru', LOYAL: 'pelanggan setia', REGULER: 'pelanggan reguler' };
 const LABEL_JENIS = { DISKON: 'diskon', BONUS_UPGRADE: 'bonus atau upgrade', POIN_EKSTRA: 'poin ekstra', LINTAS_BRAND: 'penawaran lintas brand' };
-export async function draftCampaign({ nama, segmen = [], brand, jenisPenawaran, kodeVoucher, poinEkstra, reaktivasi }) {
+export async function draftCampaign({ nama, segmen = [], brand, jenisPenawaran, poinEkstra, reaktivasi }) {
   const target = segmen.map((s) => LABEL_SEGMEN[s]).join(', ') || 'semua pelanggan';
   const brandLabel = brand === 'UNI_SMILES' ? 'Uni-Smiles' : brand === 'UNI_GIFT_STUDIO' ? 'Uni Gift Studio' : 'Uni-Smiles dan Uni Gift Studio';
   try {
     const r = await gemini(`Tulis materi email promo singkat untuk ${brandLabel}. Target: ${reaktivasi ? 'pelanggan yang lama tidak bertransaksi (reaktivasi)' : target}. Jenis penawaran: ${LABEL_JENIS[jenisPenawaran]}. Nama campaign: ${nama}.
-${kodeVoucher ? `Kode voucher: ${kodeVoucher}.` : ''}${poinEkstra ? ` Poin ekstra: ${poinEkstra}.` : ''}
+${jenisPenawaran !== 'POIN_EKSTRA' ? 'Setiap pelanggan mendapat kode voucher unik setelah mengklaim penawaran; jangan tulis kode voucher apa pun.' : ''}${poinEkstra ? ` Poin ekstra: ${poinEkstra}.` : ''}
 Gaya hangat, bahasa Indonesia, tanpa emoji berlebihan. Kembalikan JSON {"judul": string maks 60 karakter, "isi": string 2-4 kalimat}.`, { json: true, timeoutMs: 12000 });
     if (r?.judul) return { ...r, ai: true };
   } catch { /* aturan */ }
   const sapa = reaktivasi ? 'Kami kangen kamu!' : segmen.includes('LOYAL') ? 'Terima kasih sudah setia bersama kami.' : 'Ada kabar baik untukmu.';
   const tawar = {
-    DISKON: `Nikmati diskon spesial di ${brandLabel}${kodeVoucher ? ` dengan kode ${kodeVoucher}` : ''}.`,
+    DISKON: `Nikmati diskon spesial di ${brandLabel}dengan kode voucher pribadimu.`,
     BONUS_UPGRADE: `Dapatkan bonus upgrade gratis untuk pesanan berikutnya di ${brandLabel}.`,
     POIN_EKSTRA: `Klaim penawaran ini dan dapatkan ${poinEkstra || 'tambahan'} poin ekstra di transaksi berikutnya.`,
-    LINTAS_BRAND: `Coba juga layanan saudara kami: belanja di satu brand, dapat keuntungan di brand lainnya${kodeVoucher ? ` dengan kode ${kodeVoucher}` : ''}.`,
+    LINTAS_BRAND: `Coba juga layanan saudara kami: belanja di satu brand, dapat keuntungan di brand lainnya dengan kode voucher pribadimu.`,
   }[jenisPenawaran];
   return { judul: reaktivasi ? `Kami kangen, ini hadiah untukmu` : `${nama}`.slice(0, 60), isi: `${sapa} ${tawar} Penawaran berlaku terbatas, klaim sekarang di akun UNICeRM-mu.` };
 }
