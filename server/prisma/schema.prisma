@@ -1,0 +1,580 @@
+// Model data UNICeRM (PRD v1.2, Bagian 8)
+// Nama model PascalCase, kolom camelCase dipetakan ke snake_case dengan @map.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CS
+  ADMIN
+}
+
+enum StatusAkun {
+  AKTIF
+  NONAKTIF
+}
+
+enum Brand {
+  UNI_SMILES
+  UNI_GIFT_STUDIO
+}
+
+enum BrandBenefit {
+  UNI_SMILES
+  UNI_GIFT_STUDIO
+  SEMUA
+}
+
+enum Kanal {
+  WEBSITE
+  WHATSAPP
+  SHOPEE
+  TIKTOK_SHOP
+}
+
+enum Tier {
+  BRONZE
+  SILVER
+  GOLD
+}
+
+enum Segmen {
+  PROSPEK
+  TIDAK_AKTIF
+  BERISIKO
+  BARU
+  LOYAL
+  REGULER
+}
+
+enum StatusAktivitas {
+  BELUM_BERTRANSAKSI
+  AKTIF
+  MULAI_PASIF
+  TIDAK_AKTIF
+}
+
+enum MetodeDaftar {
+  EMAIL
+  GOOGLE
+}
+
+enum StatusLead {
+  BARU
+  DIHUBUNGI
+  MENJADI_CUSTOMER
+}
+
+enum JenisChat {
+  PERTANYAAN
+  KELUHAN
+}
+
+enum HasilChat {
+  TERJAWAB
+  SELESAI_OLEH_AI
+  TIKET
+  DITINGGALKAN
+}
+
+enum PengirimChat {
+  CUSTOMER
+  AI
+}
+
+enum UmpanBalik {
+  SUKA
+  TIDAK_SUKA
+}
+
+enum StatusKlaimTransaksi {
+  BELUM_TERHUBUNG
+  TERHUBUNG
+}
+
+enum StatusKlaim {
+  MENUNGGU
+  BERHASIL
+  GAGAL
+}
+
+enum KategoriTiket {
+  PRODUK_RUSAK
+  PEMBAYARAN
+  PHOTOBOOTH
+  PESANAN
+  LAINNYA
+  POIN_AKUN
+}
+
+enum Prioritas {
+  TINGGI
+  SEDANG
+  RENDAH
+}
+
+enum StatusTiket {
+  BARU
+  DIPROSES
+  SELESAI
+}
+
+enum AlasanEskalasi {
+  MANUAL
+  OTOMATIS
+}
+
+enum PengirimTiket {
+  CUSTOMER
+  CS
+  ADMIN
+  SISTEM
+}
+
+enum SumberPoin {
+  TRANSAKSI
+  SELAMAT_DATANG
+  REFERRAL
+  CAMPAIGN
+  PENUKARAN
+  PENGEMBALIAN
+  PEMBATALAN
+}
+
+enum PeriodeKuota {
+  TIDAK_ADA
+  TAHUNAN
+}
+
+enum StatusBenefit {
+  AKTIF
+  NONAKTIF
+}
+
+enum StatusPenukaran {
+  AKTIF
+  DIPAKAI
+  KEDALUWARSA
+  DIBATALKAN
+}
+
+enum JenisCampaign {
+  CAMPAIGN
+  REAKTIVASI
+}
+
+enum JenisPenawaran {
+  DISKON
+  BONUS_UPGRADE
+  POIN_EKSTRA
+  LINTAS_BRAND
+}
+
+enum StatusCampaign {
+  DRAFT
+  DISETUJUI
+  TERKIRIM
+}
+
+enum StatusPenawaran {
+  TERKIRIM
+  DIKLAIM
+  KEDALUWARSA
+}
+
+enum PenerimaTipe {
+  CUSTOMER
+  USER
+}
+
+enum PelakuTipe {
+  USER
+  CUSTOMER
+  SISTEM
+}
+
+model User {
+  id             Int        @id @default(autoincrement())
+  nama           String
+  username       String     @unique
+  email          String     @unique
+  passwordHash   String     @map("password_hash")
+  role           Role
+  status         StatusAkun @default(AKTIF)
+  loginTerakhir  DateTime?  @map("login_terakhir")
+  dibuatPada     DateTime   @default(now()) @map("dibuat_pada")
+
+  tiketDitangani  Tiket[]      @relation("TiketPenangan")
+  campaignDisetujui Campaign[] @relation("CampaignPenyetuju")
+  penukaranDiverifikasi Penukaran[] @relation("PenukaranVerifikator")
+  batchImpor      BatchImpor[]
+
+  @@map("users")
+}
+
+model Customer {
+  id                     Int             @id @default(autoincrement())
+  username               String          @unique
+  passwordHash           String?         @map("password_hash")
+  googleId               String?         @unique @map("google_id")
+  metodeDaftar           MetodeDaftar    @default(EMAIL) @map("metode_daftar")
+  profilLengkap          Boolean         @default(false) @map("profil_lengkap")
+  nama                   String
+  email                  String          @unique
+  noWhatsapp             String?         @unique @map("no_whatsapp")
+  tier                   Tier            @default(BRONZE)
+  segmen                 Segmen          @default(PROSPEK)
+  statusAktivitas        StatusAktivitas @default(BELUM_BERTRANSAKSI) @map("status_aktivitas")
+  totalPoinTerkumpul     Int             @default(0) @map("total_poin_terkumpul")
+  saldoPoin              Int             @default(0) @map("saldo_poin")
+  kodeReferral           String          @unique @map("kode_referral")
+  direferensikanOlehId   Int?            @map("direferensikan_oleh")
+  direferensikanOleh     Customer?       @relation("Referral", fields: [direferensikanOlehId], references: [id])
+  referensi              Customer[]      @relation("Referral")
+  referralDiberikan      Boolean         @default(false) @map("referral_diberikan")
+  persetujuanDataPada    DateTime?       @map("persetujuan_data_pada")
+  versiPersetujuan       String?         @map("versi_persetujuan")
+  berlanggananEmail      Boolean         @default(true) @map("berlangganan_email")
+  emailTransaksional     Boolean         @default(true) @map("email_transaksional")
+  tokenBerhentiLangganan String          @unique @map("token_berhenti_langganan")
+  hapusAkunDimintaPada   DateTime?       @map("hapus_akun_diminta_pada")
+  hapusAkunDiprosesPada  DateTime?       @map("hapus_akun_diproses_pada")
+  tanggalDaftar          DateTime        @default(now()) @map("tanggal_daftar")
+  transaksiTerakhirPada  DateTime?       @map("transaksi_terakhir_pada")
+
+  transaksi   Transaksi[]
+  tiket       Tiket[]
+  riwayatPoin RiwayatPoin[]
+  penukaran   Penukaran[]
+  penawaran   Penawaran[]
+  klaim       KlaimPesanan[]
+  sesiChat    SesiChat[]
+  lead        Lead[]
+  tokenReset  TokenAturUlangPassword[]
+
+  @@map("customers")
+}
+
+model Lead {
+  id          Int        @id @default(autoincrement())
+  nama        String
+  kontak      String
+  brand       Brand
+  minat       String
+  sesiChatId  Int?       @map("sesi_chat_id")
+  sesiChat    SesiChat?  @relation(fields: [sesiChatId], references: [id])
+  status      StatusLead @default(BARU)
+  customerId  Int?       @map("customer_id")
+  customer    Customer?  @relation(fields: [customerId], references: [id])
+  dibuatPada  DateTime   @default(now()) @map("dibuat_pada")
+
+  @@map("leads")
+}
+
+model SesiChat {
+  id          Int        @id @default(autoincrement())
+  tokenTamu   String     @map("token_tamu")
+  brand       Brand
+  customerId  Int?       @map("customer_id")
+  customer    Customer?  @relation(fields: [customerId], references: [id])
+  jenis       JenisChat?
+  hasil       HasilChat?
+  puas        Boolean?
+  tahap       String     @default("awal")
+  konteks     Json       @default("{}")
+  dibuatPada  DateTime   @default(now()) @map("dibuat_pada")
+  aktivitasTerakhir DateTime @default(now()) @map("aktivitas_terakhir")
+  ditutupPada DateTime?  @map("ditutup_pada")
+
+  pesan Pesan[]
+  lead  Lead[]
+  tiket Tiket[]
+
+  @@index([tokenTamu])
+  @@map("sesi_chat")
+}
+
+model Pesan {
+  id         Int          @id @default(autoincrement())
+  sesiChatId Int          @map("sesi_chat_id")
+  sesiChat   SesiChat     @relation(fields: [sesiChatId], references: [id], onDelete: Cascade)
+  pengirim   PengirimChat
+  isi        String
+  umpanBalik UmpanBalik?  @map("umpan_balik")
+  data       Json?
+  waktu      DateTime     @default(now())
+
+  @@map("pesan_chat")
+}
+
+model BasisPengetahuan {
+  id            Int      @id @default(autoincrement())
+  brand         Brand
+  kategori      String
+  pertanyaan    String
+  jawaban       String
+  aktif         Boolean  @default(true)
+  diperbaruiPada DateTime @updatedAt @map("diperbarui_pada")
+
+  @@map("basis_pengetahuan")
+}
+
+model Transaksi {
+  id                  Int                  @id @default(autoincrement())
+  customerId          Int?                 @map("customer_id")
+  customer            Customer?            @relation(fields: [customerId], references: [id])
+  kanal               Kanal
+  brand               Brand
+  nomorPesanan        String               @map("nomor_pesanan")
+  usernameMarketplace String?              @map("username_marketplace")
+  noWhatsapp          String?              @map("no_whatsapp")
+  produk              String?
+  nilai               Int
+  tanggal             DateTime
+  statusKlaim         StatusKlaimTransaksi @default(BELUM_TERHUBUNG) @map("status_klaim")
+  poinDiberikan       Int                  @default(0) @map("poin_diberikan")
+  batchImporId        Int?                 @map("batch_impor_id")
+  batchImpor          BatchImpor?          @relation(fields: [batchImporId], references: [id])
+  dibatalkanPada      DateTime?            @map("dibatalkan_pada")
+  dibuatPada          DateTime             @default(now()) @map("dibuat_pada")
+
+  @@unique([kanal, nomorPesanan])
+  @@index([usernameMarketplace])
+  @@index([noWhatsapp])
+  @@map("transaksi")
+}
+
+model KlaimPesanan {
+  id           Int         @id @default(autoincrement())
+  customerId   Int         @map("customer_id")
+  customer     Customer    @relation(fields: [customerId], references: [id])
+  kanal        Kanal
+  nomorPesanan String      @map("nomor_pesanan")
+  status       StatusKlaim @default(MENUNGGU)
+  catatan      String?
+  dibuatPada   DateTime    @default(now()) @map("dibuat_pada")
+  diprosesPada DateTime?   @map("diproses_pada")
+
+  @@map("klaim_pesanan")
+}
+
+model BatchImpor {
+  id             Int      @id @default(autoincrement())
+  kanal          Kanal
+  namaFile       String   @map("nama_file")
+  jumlahBaris    Int      @map("jumlah_baris")
+  berhasil       Int
+  dilewati       Int
+  gagal          Int
+  ringkasanError Json     @default("[]") @map("ringkasan_error")
+  diimporOlehId  Int      @map("diimpor_oleh")
+  diimporOleh    User     @relation(fields: [diimporOlehId], references: [id])
+  waktu          DateTime @default(now())
+
+  transaksi Transaksi[]
+
+  @@map("batch_impor")
+}
+
+model Tiket {
+  id                Int            @id @default(autoincrement())
+  nomorTiket        String?        @unique @map("nomor_tiket")
+  customerId        Int?           @map("customer_id")
+  customer          Customer?      @relation(fields: [customerId], references: [id])
+  namaKontak        String         @map("nama_kontak")
+  kontak            String
+  sesiChatId        Int?           @map("sesi_chat_id")
+  sesiChat          SesiChat?      @relation(fields: [sesiChatId], references: [id])
+  kanalAsal         Kanal          @map("kanal_asal")
+  brand             Brand
+  nomorPesanan      String?        @map("nomor_pesanan")
+  judul             String
+  kategori          KategoriTiket
+  prioritas         Prioritas
+  status            StatusTiket    @default(BARU)
+  tereskalasi       Boolean        @default(false)
+  eskalasiPada      DateTime?      @map("eskalasi_pada")
+  alasanEskalasi    AlasanEskalasi? @map("alasan_eskalasi")
+  terlambat         Boolean        @default(false)
+  batasWaktu        DateTime       @map("batas_waktu")
+  ditanganiOlehId   Int?           @map("ditangani_oleh")
+  ditanganiOleh     User?          @relation("TiketPenangan", fields: [ditanganiOlehId], references: [id])
+  solusi            String?
+  skorPenilaian     Int?           @map("skor_penilaian")
+  komentarPenilaian String?        @map("komentar_penilaian")
+  dibuatPada        DateTime       @default(now()) @map("dibuat_pada")
+  ditutupPada       DateTime?      @map("ditutup_pada")
+
+  pesan PesanTiket[]
+
+  @@map("tiket")
+}
+
+model PesanTiket {
+  id              Int           @id @default(autoincrement())
+  tiketId         Int           @map("tiket_id")
+  tiket           Tiket         @relation(fields: [tiketId], references: [id], onDelete: Cascade)
+  pengirimTipe    PengirimTiket @map("pengirim_tipe")
+  pengirimId      Int?          @map("pengirim_id")
+  pengirimNama    String?       @map("pengirim_nama")
+  isi             String
+  catatanInternal Boolean       @default(false) @map("catatan_internal")
+  dibuatPada      DateTime      @default(now()) @map("dibuat_pada")
+
+  @@map("pesan_tiket")
+}
+
+model RiwayatPoin {
+  id           Int        @id @default(autoincrement())
+  customerId   Int        @map("customer_id")
+  customer     Customer   @relation(fields: [customerId], references: [id])
+  sumber       SumberPoin
+  referensiId  Int?       @map("referensi_id")
+  keterangan   String?
+  jumlah       Int
+  saldoSetelah Int        @map("saldo_setelah")
+  dibuatPada   DateTime   @default(now()) @map("dibuat_pada")
+
+  @@map("riwayat_poin")
+}
+
+model Benefit {
+  id               Int           @id @default(autoincrement())
+  nama             String
+  deskripsi        String?
+  brand            BrandBenefit
+  poinDibutuhkan   Int           @map("poin_dibutuhkan")
+  khususTier       Tier?         @map("khusus_tier")
+  kuotaPerCustomer Int?          @map("kuota_per_customer")
+  periodeKuota     PeriodeKuota  @default(TIDAK_ADA) @map("periode_kuota")
+  status           StatusBenefit @default(AKTIF)
+
+  penukaran Penukaran[]
+
+  @@map("benefit")
+}
+
+model Penukaran {
+  id               Int             @id @default(autoincrement())
+  customerId       Int             @map("customer_id")
+  customer         Customer        @relation(fields: [customerId], references: [id])
+  benefitId        Int             @map("benefit_id")
+  benefit          Benefit         @relation(fields: [benefitId], references: [id])
+  poin             Int
+  kode             String          @unique
+  status           StatusPenukaran @default(AKTIF)
+  berlakuSampai    DateTime        @map("berlaku_sampai")
+  dipakaiPada      DateTime?       @map("dipakai_pada")
+  diverifikasiOlehId Int?          @map("diverifikasi_oleh")
+  diverifikasiOleh User?           @relation("PenukaranVerifikator", fields: [diverifikasiOlehId], references: [id])
+  dibuatPada       DateTime        @default(now()) @map("dibuat_pada")
+
+  @@map("penukaran")
+}
+
+model Campaign {
+  id             Int             @id @default(autoincrement())
+  nama           String
+  jenis          JenisCampaign   @default(CAMPAIGN)
+  segmenTarget   Segmen[]        @map("segmen_target")
+  brandTarget    Brand?          @map("brand_target")
+  jenisPenawaran JenisPenawaran  @map("jenis_penawaran")
+  materiJudul    String          @default("") @map("materi_judul")
+  materiIsi      String          @default("") @map("materi_isi")
+  kodeVoucher    String?         @map("kode_voucher")
+  poinEkstra     Int?            @map("poin_ekstra")
+  goldLebihDulu  Boolean         @default(false) @map("gold_lebih_dulu")
+  status         StatusCampaign  @default(DRAFT)
+  disetujuiOlehId Int?           @map("disetujui_oleh")
+  disetujuiOleh  User?           @relation("CampaignPenyetuju", fields: [disetujuiOlehId], references: [id])
+  disetujuiPada  DateTime?       @map("disetujui_pada")
+  tanggalKirim   DateTime?       @map("tanggal_kirim")
+  dibuatPada     DateTime        @default(now()) @map("dibuat_pada")
+
+  penawaran Penawaran[]
+
+  @@map("campaign")
+}
+
+model Penawaran {
+  id                     Int             @id @default(autoincrement())
+  campaignId             Int             @map("campaign_id")
+  campaign               Campaign        @relation(fields: [campaignId], references: [id])
+  customerId             Int             @map("customer_id")
+  customer               Customer        @relation(fields: [customerId], references: [id])
+  status                 StatusPenawaran @default(TERKIRIM)
+  dikirimPada            DateTime        @map("dikirim_pada")
+  emailTerkirimPada      DateTime?       @map("email_terkirim_pada")
+  diklaimPada            DateTime?       @map("diklaim_pada")
+  pengingatDikirimPada   DateTime?       @map("pengingat_dikirim_pada")
+  berlakuSampai          DateTime        @map("berlaku_sampai")
+  transaksiPoinEkstraId  Int?            @map("transaksi_poin_ekstra_id")
+
+  @@unique([campaignId, customerId])
+  @@map("penawaran")
+}
+
+model Notifikasi {
+  id           Int          @id @default(autoincrement())
+  penerimaTipe PenerimaTipe @map("penerima_tipe")
+  penerimaId   Int          @map("penerima_id")
+  jenis        String
+  judul        String
+  isi          String
+  tautan       String?
+  dibacaPada   DateTime?    @map("dibaca_pada")
+  dibuatPada   DateTime     @default(now()) @map("dibuat_pada")
+
+  @@index([penerimaTipe, penerimaId])
+  @@map("notifikasi")
+}
+
+model Pengaturan {
+  kunci          String   @id
+  nilai          Json
+  tipe           String
+  keterangan     String
+  diperbaruiOleh Int?     @map("diperbarui_oleh")
+  diperbaruiPada DateTime @default(now()) @map("diperbarui_pada")
+
+  @@map("pengaturan")
+}
+
+model TokenAturUlangPassword {
+  id            Int       @id @default(autoincrement())
+  customerId    Int       @map("customer_id")
+  customer      Customer  @relation(fields: [customerId], references: [id])
+  tokenHash     String    @unique @map("token_hash")
+  berlakuSampai DateTime  @map("berlaku_sampai")
+  dipakaiPada   DateTime? @map("dipakai_pada")
+
+  @@map("token_atur_ulang_password")
+}
+
+model LogAktivitas {
+  id         Int        @id @default(autoincrement())
+  pelakuTipe PelakuTipe @map("pelaku_tipe")
+  pelakuId   Int?       @map("pelaku_id")
+  pelakuNama String?    @map("pelaku_nama")
+  aksi       String
+  objek      String
+  objekId    String?    @map("objek_id")
+  detail     Json?
+  waktu      DateTime   @default(now())
+
+  @@index([waktu])
+  @@map("log_aktivitas")
+}
+
+model JobRun {
+  kunci  String   @id
+  terakhir DateTime
+
+  @@map("job_run")
+}
