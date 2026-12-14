@@ -30,9 +30,9 @@ async function main() {
   clearSettingsCache();
   console.log('• staf');
   const pw = (p) => bcrypt.hash(p, 10);
-  const admin = await prisma.user.create({ data: { nama: 'Amany', username: 'amany', email: 'admin@uniinside.id', role: 'ADMIN', passwordHash: await pw('admin12345') } });
-  const dewi = await prisma.user.create({ data: { nama: 'Dewi Lestari', username: 'dewi', email: 'dewi@uniinside.id', role: 'CS', passwordHash: await pw('cs123456') } });
-  const raka = await prisma.user.create({ data: { nama: 'Raka Pratama', username: 'raka', email: 'raka@uniinside.id', role: 'CS', passwordHash: await pw('cs123456') } });
+  const admin = await prisma.user.create({ data: { nama: 'Admin', username: 'admin', email: 'admin@uniinside.id', role: 'ADMIN', passwordHash: await pw('admin12345') } });
+  const dewi = await prisma.user.create({ data: { nama: 'CS 1', username: 'cs1', email: 'cs1@uniinside.id', role: 'CS', passwordHash: await pw('cs123456') } });
+  const raka = await prisma.user.create({ data: { nama: 'CS 2', username: 'cs2', email: 'cs2@uniinside.id', role: 'CS', passwordHash: await pw('cs123456') } });
 
   console.log('• basis pengetahuan');
   const KB = [
@@ -223,7 +223,7 @@ async function main() {
   console.log('• notifikasi');
   await prisma.notifikasi.deleteMany({});
   const N = [
-    [rina.id, 'tiket', 'Tiket TKT-0001 sedang diproses', 'Ditangani Dewi Lestari.', '/tiket/1', 2],
+    [rina.id, 'tiket', 'Tiket TKT-0001 sedang diproses', 'Ditangani CS 1.', '/tiket/1', 2],
     [rina.id, 'penawaran', 'Bonus 100 poin untuk belanja akhir tahun', 'Klaim penawaran dan dapatkan tambahan 100 poin.', '/penawaran', 96],
     [rina.id, 'poin', 'Poin bertambah +231', '1 transaksi terhubung ke akunmu.', '/poin', 288],
     [rina.id, 'tier', 'Selamat, kamu naik ke Silver!', 'Pengali poinmu sekarang ×1,25.', '/poin', 3600],

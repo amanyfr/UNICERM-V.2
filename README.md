@@ -74,8 +74,8 @@ cd server && npm test
 
 | Peran | Username | Password |
 |---|---|---|
-| Admin | `amany` | `admin12345` |
-| CS | `dewi` atau `raka` | `cs123456` |
+| Admin | `admin` | `admin12345` |
+| CS | `cs1` atau `cs2` | `cs123456` |
 | Customer | `rina` | `rina12345` |
 
 Semua customer hasil seed memakai password `rina12345`.
