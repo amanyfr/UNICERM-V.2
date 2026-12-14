@@ -1,18 +1,63 @@
 import { Link } from 'react-router-dom';
 import { CustomerShell } from '../../components/Shells.jsx';
-import { useApi, Loading, ErrorBox, Empty, StatusTiket, TierBadge, Salin } from '../../components/ui.jsx';
+import { useApi, Loading, ErrorBox, StatusTiket, TierBadge, Salin } from '../../components/ui.jsx';
 import Orb from '../../components/Orb.jsx';
 import Icon from '../../components/Icon.jsx';
 import { angka, L, relatif, sisaWaktu, tgl } from '../../format.js';
+
+const kapital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function sapaanWaktu() {
+  const j = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Jakarta' }));
+  return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+
+// Panduan singkat untuk customer baru sampai transaksi pertamanya tercatat.
+function MulaiDiSini({ p, mulai }) {
+  const langkah = [
+    { selesai: true, judul: 'Buat akun', info: '+50 poin selamat datang' },
+    { selesai: Boolean(p.noWhatsapp), judul: 'Lengkapi nomor WhatsApp', info: 'Transaksi lewat WA tercatat otomatis', to: '/lengkapi-profil', aksi: 'Lengkapi' },
+    { selesai: mulai.jumlahTransaksi > 0, judul: 'Klaim pesanan pertama', info: 'Hubungkan pesanan Shopee atau TikTok Shop', to: '/klaim', aksi: 'Klaim' },
+    { selesai: mulai.jumlahReferral > 0, judul: 'Ajak teman', info: `Bagikan kode ${p.kodeReferral}, kalian dapat 50 poin`, to: '/profil', aksi: 'Bagikan' },
+  ];
+  const beres = langkah.filter((l) => l.selesai).length;
+  return (
+    <section className="card">
+      <div className="row between" style={{ marginBottom: 12 }}>
+        <div><p className="kicker">Mulai di sini</p><h2 className="h2">Kumpulkan poin pertamamu</h2></div>
+        <span className="badge">{beres}/{langkah.length} selesai</span>
+      </div>
+      <div className="progress" style={{ marginBottom: 6 }}><i style={{ width: `${(beres / langkah.length) * 100}%` }} /></div>
+      <div className="list">{langkah.map((l) => (
+        <div key={l.judul} className="item">
+          <span className={`langkah${l.selesai ? ' ok' : ''}`}>{l.selesai ? <Icon name="check" size={14} /> : null}</span>
+          <div className="grow"><div style={{ fontWeight: 600, textDecoration: l.selesai ? 'line-through' : 'none', color: l.selesai ? 'var(--muted)' : undefined }}>{l.judul}</div><div className="small muted">{l.info}</div></div>
+          {!l.selesai && l.to && <Link to={l.to} className="btn btn-light btn-sm">{l.aksi}</Link>}
+        </div>
+      ))}</div>
+    </section>
+  );
+}
 
 export default function Beranda() {
   const { data, error, loading, muat } = useApi('/me/ringkasan');
   if (loading && !data) return <CustomerShell><Loading /></CustomerShell>;
   if (error) return <CustomerShell><ErrorBox error={error} onRetry={muat} /></CustomerShell>;
-  const { profil: p, progres, pengali, tiketAktif, penawaran, notifikasi, riwayatPoin } = data;
+  const { profil: p, progres, pengali, tiketAktif, penawaran, notifikasi, riwayatPoin, mulai } = data;
+  const baru = mulai.jumlahTransaksi === 0;
+  const hari = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' });
   return (
-    <CustomerShell kicker={`Halo, ${p.nama.split(' ')[0]}`} title="Beranda">
-      {!p.profilLengkap && (
+    <CustomerShell>
+      <header className="home-head">
+        <div>
+          <p className="home-waktu">{sapaanWaktu()} · {hari}</p>
+          <h1 className="home-nama">Halo, {kapital(p.nama.split(' ')[0])}</h1>
+          <p className="home-sub">{progres.berikutnya
+            ? <>Kamu punya <strong>{angka(p.saldoPoin)} poin</strong>. {angka(progres.kurang)} poin lagi menuju {L.tier[progres.berikutnya]}.</>
+            : <>Kamu punya <strong>{angka(p.saldoPoin)} poin</strong> dan sudah di tier tertinggi.</>}</p>
+        </div>
+        <Link to="/chat" className="btn btn-dark"><Icon name="bot" size={16} />Tanya Uni Bot</Link>
+      </header>
+      {!p.profilLengkap && !baru && (
         <div className="card tight row wrap between" style={{ marginBottom: 16, background: 'var(--warn-bg)' }}>
           <span><strong>Lengkapi nomor WhatsApp</strong> <span className="muted">agar transaksi WA tercatat otomatis.</span></span>
           <Link to="/lengkapi-profil" className="btn btn-dark btn-sm">Lengkapi</Link>
@@ -24,7 +69,8 @@ export default function Beranda() {
             <div style={{ position: 'absolute', right: -20, top: -20, opacity: .95 }}><Orb size={150} glow /></div>
             <div style={{ position: 'relative', maxWidth: '62%' }}>
               <p className="kicker" style={{ color: 'rgba(255,255,255,.6)' }}>Saldo poin</p>
-              <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>{angka(p.saldoPoin)}</div>
+              <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>{angka(p.saldoPoin)}</div>
+              <p className="small" style={{ margin: '8px 0 0', color: 'rgba(255,255,255,.55)' }}>Total terkumpul {angka(p.totalPoinTerkumpul)} poin</p>
               <div className="row wrap" style={{ marginTop: 12, gap: 8 }}><TierBadge tier={p.tier} /><span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>Pengali ×{String(pengali).replace('.', ',')}</span></div>
             </div>
             <div style={{ position: 'relative', marginTop: 22 }}>
@@ -39,6 +85,8 @@ export default function Beranda() {
             </div>
           </section>
 
+          {baru && <MulaiDiSini p={p} mulai={mulai} />}
+
           <section className="card">
             <div className="row between" style={{ marginBottom: 8 }}><div><p className="kicker">Bantuan</p><h2 className="h2">Tiket aktif</h2></div><Link to="/tiket" className="btn btn-ghost btn-sm">Semua<Icon name="arrow" size={14} /></Link></div>
             {tiketAktif.length ? <div className="list">{tiketAktif.map((t) => {
@@ -50,7 +98,13 @@ export default function Beranda() {
                   <StatusTiket status={t.status} />
                 </Link>
               );
-            })}</div> : <Empty title="Tidak ada tiket aktif" icon="check">Ada kendala? <Link to="/chat">Tanya Uni Bot</Link></Empty>}
+            })}</div> : (
+              <div className="kosong-ringkas">
+                <span className="langkah ok" style={{ width: 40, height: 40 }}><Icon name="check" size={18} /></span>
+                <div className="grow"><strong>Semua aman, tidak ada tiket aktif</strong><div className="small muted">Ada kendala dengan pesanan? Uni Bot siap bantu 24 jam.</div></div>
+                <Link to="/chat" className="btn btn-light btn-sm">Tanya Uni Bot</Link>
+              </div>
+            )}
           </section>
 
           <section className="card">
@@ -61,16 +115,16 @@ export default function Beranda() {
                 <p className="h3" style={{ margin: '10px 0 4px' }}>{o.judul}</p>
                 <p className="small muted" style={{ margin: 0 }}>Berlaku sampai {tgl(o.berlakuSampai)}</p>
               </Link>
-            ))}</div> : <Empty title="Belum ada penawaran" icon="tag" />}
+            ))}</div> : (
+              <div className="kosong-ringkas">
+                <span className="langkah" style={{ width: 40, height: 40, border: 0, background: 'var(--warn-bg)' }}><Icon name="tag" size={18} /></span>
+                <div className="grow"><strong>Belum ada penawaran</strong><div className="small muted">Penawaran khusus dari Uni-Smiles dan Uni Gift Studio akan muncul di sini.</div></div>
+              </div>
+            )}
           </section>
         </div>
 
         <div className="stack">
-          <Link to="/chat" className="card row" style={{ textDecoration: 'none', gap: 14 }}>
-            <Orb size={52} glow />
-            <div className="grow"><strong>Tanya Uni Bot</strong><div className="small muted">Jawaban instan 24 jam untuk kedua brand</div></div>
-            <Icon name="arrow" />
-          </Link>
           <section className="card">
             <div className="row between" style={{ marginBottom: 6 }}><h2 className="h3">Notifikasi terbaru</h2><Link to="/notifikasi" className="small muted">Lihat semua</Link></div>
             {notifikasi.length ? <div className="list">{notifikasi.map((n) => (

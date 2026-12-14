@@ -271,3 +271,25 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .kaca option { color: #161616; background: #fff; }
 .brand-pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.9); }
 .brand-pill i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+/* Beranda customer */
+.home-head { margin: 30px 0 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.home-waktu { margin: 0 0 6px; font-size: 15px; font-weight: 500; color: var(--muted); }
+.home-nama { margin: 0; font-size: 46px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+.home-sub { margin: 10px 0 0; font-size: 16px; color: var(--ink-2); }
+.home-sub strong { font-weight: 700; }
+.langkah { width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 2px dashed rgba(34,34,34,0.22); color: var(--ink); }
+.langkah.ok { border: 0; background: var(--yellow); }
+.kosong-ringkas { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,0.65); border: 1px solid var(--line); flex-wrap: wrap; }
+.c-head .kicker { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 860px) {
+  .home-head { margin: 20px 0 18px; }
+  .home-head .btn { display: none; }
+  .home-nama { font-size: 36px; }
+  .home-waktu { font-size: 14px; }
+  .home-sub { font-size: 15px; }
+}
+.kosong-ringkas .grow { min-width: 200px; }
+@media (max-width: 860px) {
+  .kosong-ringkas .btn { width: 100%; }
+  .blobs svg:first-of-type { display: none; }
+}

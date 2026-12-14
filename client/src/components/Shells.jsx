@@ -11,9 +11,9 @@ export function Blobs() {
     <>
       <div className="blobs" aria-hidden="true">
         <i className="b1" /><i className="b2" /><i className="b3" />
-        <Sparkle size={24} style={{ left: '14%', top: 110 }} />
-        <Sparkle size={14} style={{ right: '22%', top: 120, opacity: .85 }} />
-        <Sparkle size={18} style={{ left: '64%', top: 210, opacity: .9 }} />
+        <Sparkle size={22} style={{ left: '52%', top: 96 }} />
+        <Sparkle size={14} style={{ right: '20%', top: 120, opacity: .85 }} />
+        <Sparkle size={18} style={{ right: '7%', top: 236, opacity: .9 }} />
       </div>
       <div className="blob-bottom" aria-hidden="true" />
     </>

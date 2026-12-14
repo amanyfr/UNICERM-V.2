@@ -44,9 +44,14 @@ r.get('/ringkasan', ah(async (req, res) => {
     prisma.notifikasi.count({ where: { penerimaTipe: 'CUSTOMER', penerimaId: c.id, dibacaPada: null } }),
     prisma.riwayatPoin.findMany({ where: { customerId: c.id }, orderBy: { id: 'desc' }, take: 4 }),
   ]);
+  const [jumlahTransaksi, jumlahReferral] = await Promise.all([
+    prisma.transaksi.count({ where: { customerId: c.id, dibatalkanPada: null } }),
+    prisma.customer.count({ where: { direferensikanOlehId: c.id } }),
+  ]);
   res.json({
     profil: profilOut(c), progres: progresTier(c, s), pengali: s['BR-15'][c.tier],
     tiketAktif: tiketAktif.map(tiketRingkas), penawaran: penawaran.map(penawaranOut), notifikasi: notif, belumDibaca, riwayatPoin: riwayat,
+    mulai: { jumlahTransaksi, jumlahReferral },
   });
 }));
 
