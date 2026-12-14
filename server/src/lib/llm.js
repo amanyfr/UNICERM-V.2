@@ -30,6 +30,9 @@ const tokens = (s) => norm(s).split(/\s+/).filter((w) => w.length > 2 && !STOP.h
 // Retrieval sederhana: skor tumpang tindih kata (RAG, langkah ambil konteks).
 export function cariPengetahuan(pertanyaan, entries, k = 3) {
   const q = new Set(tokens(pertanyaan));
+  // "berapa" tanpa konteks waktu biasanya menanyakan harga.
+  const t = norm(pertanyaan);
+  if (/(berapa|biaya|tarif|ongkos|budget)/.test(t) && !/(lama|hari|jam|menit|kapan)/.test(t)) q.add('harga');
   return entries
     .map((e) => {
       const words = tokens(`${e.pertanyaan} ${e.kategori} ${e.jawaban}`);
@@ -43,7 +46,21 @@ export function cariPengetahuan(pertanyaan, entries, k = 3) {
     .slice(0, k);
 }
 
-const KELUHAN_RE = /(rusak|pecah|cacat|salah kirim|tidak sesuai|nggak sesuai|gak sesuai|kecewa|komplain|keluh|belum (sampai|datang|diterima|dikirim)|telat|terlambat|lama banget|refund|uang kembali|batal|hilang|kurang|penyok|sobek|luntur|error|tidak datang|ga datang|gak datang|blur|jelek)/;
+// Satu Uni Bot untuk dua brand: brand dikenali dari kata kunci pesan.
+const SMILES_RE = /(photo ?booth|booth|foto|cetak|print|backdrop|props|properti|crew|kru|operator|fotografer|wedding|nikahan|pernikahan|wisuda|event|acara|sewa|durasi|jam sesi|unlimited|smiles)/;
+const GIFT_RE = /(hampers|hamper|kado|gift|hadiah|mug|tumbler|bouquet|buket|bunga|snack|kartu ucapan|box|parsel|bingkisan|custom nama|grafir|kirim|pengiriman|ongkir|kurir|resi|paket sampai|shopee|tiktok)/;
+export function deteksiBrand(teks) {
+  const t = norm(teks || '');
+  const sm = SMILES_RE.test(t), gf = GIFT_RE.test(t);
+  if (sm && !gf) return 'UNI_SMILES';
+  if (gf && !sm) return 'UNI_GIFT_STUDIO';
+  if (/photo ?booth|booth/.test(t)) return 'UNI_SMILES';
+  if (/hampers|kado|gift|mug|tumbler|bouquet|buket/.test(t)) return 'UNI_GIFT_STUDIO';
+  return null;
+}
+const LABEL_BRAND = { UNI_SMILES: 'Uni-Smiles (photobooth)', UNI_GIFT_STUDIO: 'Uni Gift Studio (hampers dan kado custom)' };
+
+const KELUHAN_RE = /(kendala|masalah|rusak|pecah|cacat|salah kirim|tidak sesuai|nggak sesuai|gak sesuai|kecewa|komplain|keluh|belum (sampai|datang|diterima|dikirim)|telat|terlambat|lama banget|refund|uang kembali|batal|hilang|kurang|penyok|sobek|luntur|error|tidak datang|ga datang|gak datang|blur|jelek)/;
 const KATEGORI_RULES = [
   ['PRODUK_RUSAK', /(rusak|pecah|cacat|salah kirim|tidak sesuai|nggak sesuai|penyok|sobek|luntur|kurang|blur|jelek)/],
   ['PEMBAYARAN', /(bayar|pembayaran|refund|uang|transfer|tagihan|dana)/],
@@ -67,11 +84,14 @@ Pesan: """${pesan}"""`, { json: true });
   return { jenis, kategori, mendesak: URGENT_RE.test(t), minat: /(harga|paket|pesan|order|booking|book|beli|custom|sewa|tersedia|ready|katalog|berapa)/.test(t) };
 }
 
-export async function jawabPertanyaan(pertanyaan, entries, { nama, brandLabel, dataCustomer } = {}) {
-  const hits = cariPengetahuan(pertanyaan, entries);
+export async function jawabPertanyaan(pertanyaan, entries, { nama, brand, dataCustomer } = {}) {
+  // Utamakan basis pengetahuan brand yang terdeteksi; bila kosong, cari di kedua brand.
+  const dariBrand = brand ? cariPengetahuan(pertanyaan, entries.filter((e) => e.brand === brand)) : [];
+  const hits = dariBrand.length ? dariBrand : cariPengetahuan(pertanyaan, entries);
+  const brandJawab = hits[0]?.e.brand || brand || null;
   try {
-    const konteks = hits.map((h, i) => `[${i + 1}] T: ${h.e.pertanyaan}\nJ: ${h.e.jawaban}`).join('\n\n');
-    const r = await gemini(`Kamu Uni Bot, asisten customer service ${brandLabel}. Jawab ramah dan singkat (maks 3 kalimat) dalam bahasa Indonesia.
+    const konteks = hits.map((h, i) => `[${i + 1}] (${LABEL_BRAND[h.e.brand] || h.e.brand}) T: ${h.e.pertanyaan}\nJ: ${h.e.jawaban}`).join('\n\n');
+    const r = await gemini(`Kamu Uni Bot, asisten customer service untuk dua brand Uni Inside Media: Uni-Smiles (photobooth) dan Uni Gift Studio (hampers dan kado custom). Jawab ramah dan singkat (maks 3 kalimat) dalam bahasa Indonesia, dan sebut nama brand bila relevan.
 Jawab HANYA berdasarkan basis pengetahuan dan data customer di bawah. Jika jawabannya tidak ada, katakan belum tahu dan tawarkan menghubungkan ke CS.
 ${nama ? `Nama customer: ${nama}.` : ''}
 ${dataCustomer ? `Data customer: ${dataCustomer}` : ''}
@@ -79,13 +99,13 @@ Basis pengetahuan:
 ${konteks || '(kosong)'}
 
 Pertanyaan: ${pertanyaan}`);
-    if (r) return { teks: r, sumber: hits.map((h) => h.e.id), ai: true };
+    if (r) return { teks: r, sumber: hits.map((h) => h.e.id), ai: true, brand: brandJawab };
   } catch (e) {
-    if (config.geminiKey) return { teks: 'Maaf, Uni Bot sedang mengalami gangguan. Mau aku buatkan tiket supaya CS kami yang membantu?', gangguan: true, sumber: [] };
+    if (config.geminiKey) return { teks: 'Maaf, Uni Bot sedang mengalami gangguan. Mau aku buatkan tiket supaya CS kami yang membantu?', gangguan: true, sumber: [], brand };
   }
-  if (hits.length && hits[0].score >= 2) return { teks: hits[0].e.jawaban, sumber: [hits[0].e.id] };
-  if (dataCustomer && /(poin|tier|saldo)/.test(norm(pertanyaan))) return { teks: dataCustomer, sumber: [] };
-  return { teks: 'Maaf, aku belum punya informasi tentang itu. Mau aku hubungkan ke CS kami?', sumber: [], tidakTahu: true };
+  if (hits.length && hits[0].score >= 2) return { teks: hits[0].e.jawaban, sumber: [hits[0].e.id], brand: brandJawab };
+  if (dataCustomer && /(poin|tier|saldo)/.test(norm(pertanyaan))) return { teks: dataCustomer, sumber: [], brand };
+  return { teks: 'Maaf, aku belum punya informasi tentang itu. Mau aku hubungkan ke CS kami?', sumber: [], tidakTahu: true, brand };
 }
 
 const SOLUSI = {

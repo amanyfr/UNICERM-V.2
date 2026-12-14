@@ -280,7 +280,7 @@ model Lead {
 model SesiChat {
   id          Int        @id @default(autoincrement())
   tokenTamu   String     @map("token_tamu")
-  brand       Brand
+  brand       Brand?     // diisi saat brand percakapan diketahui
   customerId  Int?       @map("customer_id")
   customer    Customer?  @relation(fields: [customerId], references: [id])
   jenis       JenisChat?

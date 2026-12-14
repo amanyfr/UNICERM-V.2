@@ -65,3 +65,12 @@ test('normalisasi WhatsApp dan penyamaran email', () => {
   assert.equal(normalizeWa('12'), null);
   assert.equal(maskEmail('rina.kartika@gmail.com'), 'r***a@gmail.com');
 });
+
+import { deteksiBrand } from '../src/lib/llm.js';
+test('Uni Bot mengenali brand dari isi pesan', () => {
+  assert.equal(deteksiBrand('Berapa harga sewa photobooth 3 jam?'), 'UNI_SMILES');
+  assert.equal(deteksiBrand('Crew datang terlambat ke acara wisuda'), 'UNI_SMILES');
+  assert.equal(deteksiBrand('Mug custom saya pecah'), 'UNI_GIFT_STUDIO');
+  assert.equal(deteksiBrand('Berapa lama pengiriman hampers?'), 'UNI_GIFT_STUDIO');
+  assert.equal(deteksiBrand('Pesanan saya bermasalah'), null);
+});

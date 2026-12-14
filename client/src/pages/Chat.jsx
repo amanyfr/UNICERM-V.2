@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { CustomerShell, Blobs } from '../components/Shells.jsx';
@@ -8,10 +8,9 @@ import Icon, { Aster } from '../components/Icon.jsx';
 import { Field, useToast } from '../components/ui.jsx';
 import { jam, L, sisaWaktu } from '../format.js';
 
-const TOPIK = {
-  UNI_GIFT_STUDIO: ['Berapa harga hampers?', 'Bisa custom nama di mug?', 'Berapa lama pengiriman?', 'Produk saya rusak'],
-  UNI_SMILES: ['Berapa harga sewa photobooth?', 'Apa saja yang termasuk paket?', 'Area layanan di mana saja?', 'Crew photobooth terlambat'],
-};
+// Satu Uni Bot untuk Uni-Smiles dan Uni Gift Studio; brand dikenali dari pertanyaan.
+const TOPIK = ['Berapa harga sewa photobooth?', 'Berapa harga hampers?', 'Bisa custom nama di mug?', 'Area layanan photobooth di mana saja?', 'Berapa lama pengiriman?', 'Ada kendala dengan pesanan'];
+const BRAND_KECIL = { UNI_SMILES: 'Uni-Smiles', UNI_GIFT_STUDIO: 'Uni Gift Studio' };
 const MAKS = 500;
 
 function KartuTiket({ d }) {
@@ -25,13 +24,13 @@ function KartuTiket({ d }) {
   );
 }
 
-function FormKontak({ brand, onDone }) {
+function FormKontak({ onDone }) {
   const [f, setF] = useState({ nama: '', kontak: '' });
   const [err, setErr] = useState('');
   return (
     <form className="card tight col" style={{ marginTop: 10, background: '#fff', gap: 10 }} onSubmit={async (e) => {
       e.preventDefault(); setErr('');
-      try { onDone((await api.post('/chat/kontak', { ...f, brand })).pesan); } catch (e2) { setErr(e2.message); }
+      try { onDone((await api.post('/chat/kontak', f)).pesan); } catch (e2) { setErr(e2.message); }
     }}>
       <Field label="Nama"><input className="input" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} required /></Field>
       <Field label="Email atau nomor WhatsApp"><input className="input" value={f.kontak} onChange={(e) => setF({ ...f, kontak: e.target.value })} required /></Field>
@@ -59,7 +58,8 @@ export default function Chat() {
   const { user } = useAuth();
   const customer = user?.kind === 'customer';
   const toast = useToast();
-  const [brand, setBrand] = useState(() => { try { return localStorage.getItem('unicerm_brand') || 'UNI_GIFT_STUDIO'; } catch { return 'UNI_GIFT_STUDIO'; } });
+  const [params] = useSearchParams();
+  const source = params.get('source') || undefined; // penanda website asal (FR-B1)
   const [pesan, setPesan] = useState([]);
   const [teks, setTeks] = useState('');
   const [busy, setBusy] = useState(false);
@@ -67,7 +67,7 @@ export default function Chat() {
   const bawah = useRef();
   const inputRef = useRef();
 
-  useEffect(() => { try { localStorage.setItem('unicerm_brand', brand); } catch { /* abaikan */ } api.get('/chat/sesi', { brand }).then((r) => setPesan(r.pesan)).catch(() => setPesan([])); }, [brand]);
+  useEffect(() => { api.get('/chat/sesi').then((r) => setPesan(r.pesan)).catch(() => setPesan([])); }, []);
   useEffect(() => { if (customer) api.get('/chat/konteks').then(setKonteks).catch(() => {}); }, [customer]);
   useEffect(() => { bawah.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [pesan, busy]);
 
@@ -79,7 +79,7 @@ export default function Chat() {
     const sementara = { id: 'tmp' + Date.now(), pengirim: 'CUSTOMER', isi, waktu: new Date().toISOString() };
     setPesan((p) => [...p, sementara]);
     try {
-      const r = await api.post('/chat/pesan', { isi, brand });
+      const r = await api.post('/chat/pesan', { isi, source });
       setPesan((p) => [...p.filter((x) => x.id !== sementara.id), ...r.pesan]);
     } catch (e) { setPesan((p) => p.filter((x) => x.id !== sementara.id)); setTeks(isi); toast(e.message, 'bad'); }
     finally { setBusy(false); inputRef.current?.focus(); }
@@ -87,16 +87,14 @@ export default function Chat() {
   const aksi = async (fn) => { setBusy(true); try { await fn(); } catch (e) { toast(e.message, 'bad'); } finally { setBusy(false); } };
   const umpan = (p, nilai) => aksi(async () => { const r = await api.post('/chat/umpan-balik', { pesanId: p.id, nilai }); setPesan((l) => l.map((x) => (x.id === p.id ? { ...x, umpanBalik: r.umpanBalik } : x))); });
   const ulang = (p) => aksi(async () => { const r = await api.post('/chat/jawab-ulang', { pesanId: p.id }); setPesan((l) => l.map((x) => (x.id === p.id ? r.pesan : x))); });
-  const baru = () => aksi(async () => { await api.post('/chat/baru', { brand }); setPesan([]); });
+  const baru = () => aksi(async () => { await api.post('/chat/baru', {}); setPesan([]); });
   const nama = customer ? user.nama.split(' ')[0] : null;
   const terakhirId = [...pesan].reverse().find((p) => p.pengirim === 'AI')?.id;
 
   const isi = (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: customer ? 'calc(100vh - 140px)' : 'calc(100vh - 100px)', maxWidth: 820, margin: '0 auto', width: '100%' }}>
       <div className="row between wrap" style={{ margin: '14px 0 8px', gap: 10 }}>
-        <div className="tabs" role="tablist" aria-label="Pilih brand">
-          {Object.keys(TOPIK).map((b) => <button key={b} role="tab" className="tab" aria-selected={brand === b} onClick={() => setBrand(b)}>{L.brand[b]}</button>)}
-        </div>
+        <span />
         {pesan.length > 0 && <button className="btn btn-ghost btn-sm" onClick={baru}><Icon name="refresh" size={15} />Chat baru</button>}
       </div>
 
@@ -105,7 +103,11 @@ export default function Chat() {
           <Orb size={132} glow />
           <div>
             <h1 className="h1" style={{ fontSize: 34, marginTop: 18 }}>{nama ? `Hai, ${nama}` : 'Hai, aku Uni Bot'}</h1>
-            <p className="muted" style={{ margin: '6px 0 0' }}>Ada yang bisa aku bantu seputar {L.brand[brand]}?</p>
+            <p className="muted" style={{ margin: '6px 0 0' }}>Satu asisten untuk photobooth dan kado. Tanya apa saja, aku kenali brand-nya otomatis.</p>
+          </div>
+          <div className="row wrap" style={{ justifyContent: 'center', gap: 8 }}>
+            <span className="brand-pill"><i style={{ background: 'var(--amber)' }} />Uni-Smiles · Photobooth</span>
+            <span className="brand-pill"><i style={{ background: '#E07A3F' }} />Uni Gift Studio · Kado & hampers</span>
           </div>
           {konteks?.tiketAktif && (
             <Link to={`/tiket/${konteks.tiketAktif.id}`} className="badge" style={{ height: 32, padding: '0 14px', background: 'rgba(255,255,255,.75)', textDecoration: 'none' }}>
@@ -113,7 +115,7 @@ export default function Chat() {
             </Link>
           )}
           <div className="row wrap" style={{ justifyContent: 'center', gap: 8, maxWidth: 560 }}>
-            {TOPIK[brand].map((t) => <button key={t} className="chip" onClick={() => kirim(t)}>{t}</button>)}
+            {TOPIK.map((t) => <button key={t} className="chip" onClick={() => kirim(t)}>{t}</button>)}
           </div>
         </div>
       ) : (
@@ -127,12 +129,12 @@ export default function Chat() {
                 <div className="bubble-bot">{p.isi}</div>
                 {p.data?.type === 'ticket' && <KartuTiket d={p.data} />}
                 {p.data?.type === 'ticket' && customer && <Link to={`/tiket/${p.data.id}`} className="btn btn-light btn-sm" style={{ marginTop: 8 }}>Pantau di Tiket saya<Icon name="arrow" size={14} /></Link>}
-                {p.data?.type === 'choice' && p.id === terakhirId && <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>{p.data.pilihan.map((c) => <button key={c.nilai} className="chip" disabled={busy} onClick={() => aksi(async () => tambah((await api.post('/chat/pilih', { nilai: c.nilai, brand })).pesan))}>{c.label}</button>)}</div>}
-                {p.data?.type === 'contact_form' && p.id === terakhirId && <FormKontak brand={brand} onDone={tambah} />}
-                {p.data?.type === 'lead_form' && p.id === terakhirId && <FormLead brand={brand} minat={p.data.minat} onDone={tambah} />}
-                {p.data?.type === 'offer_ticket' && p.id === terakhirId && <button className="chip" style={{ marginTop: 10 }} disabled={busy} onClick={() => aksi(async () => tambah((await api.post('/chat/tiket', { brand })).pesan))}><Icon name="ticket" size={14} />Hubungkan ke CS</button>}
+                {p.data?.type === 'choice' && p.id === terakhirId && <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>{p.data.pilihan.map((c) => <button key={c.nilai} className="chip" disabled={busy} onClick={() => aksi(async () => tambah((await api.post('/chat/pilih', { nilai: c.nilai })).pesan))}>{c.label}</button>)}</div>}
+                {p.data?.type === 'contact_form' && p.id === terakhirId && <FormKontak onDone={tambah} />}
+                {p.data?.type === 'lead_form' && p.id === terakhirId && <FormLead brand={p.data.brand} minat={p.data.minat} onDone={tambah} />}
+                {p.data?.type === 'offer_ticket' && p.id === terakhirId && <button className="chip" style={{ marginTop: 10 }} disabled={busy} onClick={() => aksi(async () => tambah((await api.post('/chat/tiket', {})).pesan))}><Icon name="ticket" size={14} />Hubungkan ke CS</button>}
                 <div className="row" style={{ gap: 2, marginTop: 4 }}>
-                  <span className="tiny muted" style={{ marginRight: 6 }}>{jam(p.waktu)}</span>
+                  <span className="tiny muted" style={{ marginRight: 6 }}>{jam(p.waktu)}{p.data?.brand ? ` · ${BRAND_KECIL[p.data.brand]}` : ''}</span>
                   {!p.data?.type?.match(/ticket|contact_form/) && <>
                     <button className="fb-btn" aria-label="Jawaban membantu" aria-pressed={p.umpanBalik === 'SUKA'} onClick={() => umpan(p, 'SUKA')}><Icon name="up" size={15} /></button>
                     <button className="fb-btn" aria-label="Jawaban kurang membantu" aria-pressed={p.umpanBalik === 'TIDAK_SUKA'} onClick={() => umpan(p, 'TIDAK_SUKA')}><Icon name="down" size={15} /></button>
@@ -149,7 +151,7 @@ export default function Chat() {
 
       <div style={{ position: 'sticky', bottom: customer ? 86 : 16, paddingTop: 8 }}>
         <form className="composer" onSubmit={(e) => { e.preventDefault(); kirim(); }}>
-          <textarea ref={inputRef} rows={1} value={teks} maxLength={MAKS} placeholder={`Tanya Uni Bot tentang ${L.brand[brand]}…`} aria-label="Pesan untuk Uni Bot"
+          <textarea ref={inputRef} rows={1} value={teks} maxLength={MAKS} placeholder="Tanya soal photobooth atau kado…" aria-label="Pesan untuk Uni Bot"
             onChange={(e) => setTeks(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); kirim(); } }} />
           {teks.length > MAKS - 80 && <span className="tiny muted" style={{ alignSelf: 'center' }}>{teks.length}/{MAKS}</span>}
           <button className="btn btn-dark" style={{ width: 44, height: 44, minHeight: 44, padding: 0 }} aria-label="Kirim" disabled={!teks.trim() || busy}><Icon name="send" size={17} /></button>
