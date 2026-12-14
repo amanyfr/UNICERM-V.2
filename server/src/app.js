@@ -34,7 +34,7 @@ export function buatApp() {
   app.use(cookieParser());
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin'); // dibutuhkan Google Sign-In untuk memeriksa origin
     // NFR-03: tolak permintaan lintas origin yang mengubah data.
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path.startsWith('/api')) {
       const origin = req.get('origin');
