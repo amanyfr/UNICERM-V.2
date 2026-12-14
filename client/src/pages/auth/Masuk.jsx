@@ -71,7 +71,7 @@ export default function Masuk({ mode }) {
       <aside className="auth-photo">
         <div className="row" style={{ gap: 10 }}><Aster /><span className="wordmark" style={{ fontSize: 28 }}>UNICeRM</span></div>
         <div style={{ maxWidth: 420 }}>
-          <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 500, fontSize: 40, lineHeight: 1.1, margin: '0 0 10px' }}>Satu akun untuk Uni-Smiles dan Uni Gift Studio.</h2>
+          <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 500, fontSize: 40, lineHeight: 1.1, margin: '0 0 10px' }}>Satu akun untuk <span style={{ whiteSpace: 'nowrap' }}>Uni-Smiles</span> dan Uni Gift Studio.</h2>
           <p style={{ margin: 0, color: 'rgba(255,255,255,.82)', fontSize: 15 }}>Tanya Uni Bot kapan saja, pantau tiket, kumpulkan poin dari setiap transaksi, dan tukar dengan benefit.</p>
         </div>
         <p className="small" style={{ margin: 0, color: 'rgba(255,255,255,.7)' }}>Uni Inside Media</p>
