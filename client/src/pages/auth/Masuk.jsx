@@ -69,38 +69,19 @@ export default function Masuk({ mode }) {
 
   return (
     <div className="auth">
-      <aside className="auth-panel" aria-hidden="true">
-        <div className="auth-mesh"><i className="m1" /><i className="m2" /><i className="m3" /><i className="m4" /></div>
-        <div className="auth-grain" />
-        <div className="row" style={{ gap: 10, position: 'relative' }}><Aster /><span className="wordmark" style={{ fontSize: 28 }}>UNICeRM</span></div>
-
-        <div className="auth-preview">
-          <div className="auth-orb"><Orb size={120} glow /></div>
-          <div className="glass-card kartu-poin">
-            <span className="tiny" style={{ opacity: .7 }}>Saldo poin</span>
-            <strong>972</strong>
-            <div className="row" style={{ gap: 6 }}><span className="mini-badge">Silver</span><span className="tiny" style={{ opacity: .75 }}>408 poin lagi ke Gold</span></div>
-            <div className="mini-progress"><i /></div>
-          </div>
-          <div className="glass-card kartu-chat">
-            <div className="row" style={{ gap: 8 }}><Orb size={22} /><span className="tiny" style={{ opacity: .75 }}>Uni Bot · baru saja</span></div>
-            <p>Hai! Paket photobooth mulai Rp2,5 juta, sudah termasuk cetak unlimited.</p>
-          </div>
+      <aside className="auth-photo">
+        <div className="row" style={{ gap: 10 }}><Aster /><span className="wordmark" style={{ fontSize: 28 }}>UNICeRM</span></div>
+        <div style={{ maxWidth: 420 }}>
+          <Orb size={64} glow />
+          <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 500, fontSize: 40, lineHeight: 1.1, margin: '22px 0 10px' }}>Satu akun untuk Uni-Smiles dan Uni Gift Studio.</h2>
+          <p style={{ margin: 0, color: 'rgba(255,255,255,.82)', fontSize: 15 }}>Tanya Uni Bot kapan saja, pantau tiket, kumpulkan poin dari setiap transaksi, dan tukar dengan benefit.</p>
         </div>
-
-        <div style={{ position: 'relative', maxWidth: 460 }}>
-          <h2 className="auth-judul">Satu akun untuk Uni‑Smiles dan Uni Gift Studio.</h2>
-          <ul className="auth-fitur">
-            <li><Icon name="bot" size={16} />Uni Bot menjawab 24 jam</li>
-            <li><Icon name="star" size={16} />Poin dari setiap transaksi</li>
-            <li><Icon name="gift" size={16} />Tukar poin dengan benefit</li>
-          </ul>
-        </div>
+        <p className="small" style={{ margin: 0, color: 'rgba(255,255,255,.7)' }}>Uni Inside Media</p>
       </aside>
       <section className="auth-form">
         <Blobs />
         <div className="auth-box">
-          <Link to="/" className="row auth-logo-form" style={{ textDecoration: 'none', gap: 8, marginBottom: 28, color: 'var(--ink)' }}><Aster size={20} /><span className="wordmark" style={{ fontSize: 24 }}>UNICeRM</span></Link>
+          <Link to="/" className="row" style={{ textDecoration: 'none', gap: 8, marginBottom: 28, color: 'var(--ink)' }}><Aster size={20} /><span className="wordmark" style={{ fontSize: 24 }}>UNICeRM</span></Link>
           <p className="kicker">{daftar ? 'Buat akun customer' : 'Selamat datang kembali'}</p>
           <h1 className="h1" style={{ marginBottom: 6 }}>{daftar ? 'Daftar' : 'Masuk'}</h1>
           <p className="muted" style={{ margin: '0 0 22px' }}>{daftar ? 'Dapatkan 50 poin selamat datang saat akun dibuat.' : 'Pakai email, username, atau akun Google.'}</p>
