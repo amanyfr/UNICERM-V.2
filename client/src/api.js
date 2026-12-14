@@ -25,7 +25,11 @@ export async function api(path, { method = 'GET', body, form, query } = {}) {
   try { res = await fetch(url, { method, headers, body: payload, credentials: 'same-origin' }); }
   catch { throw new ApiError(0, 'Tidak dapat terhubung ke server. Periksa koneksi internet.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data.error || 'Terjadi kesalahan');
+  if (!res.ok) {
+    // Tanpa pesan dari server biasanya berarti server API tidak berjalan (proxy Vite gagal terhubung).
+    const tanpaServer = !data.error && res.status >= 500;
+    throw new ApiError(res.status, data.error || (tanpaServer ? 'Server UNICeRM tidak bisa dihubungi. Pastikan server (folder server, npm run dev) sudah berjalan.' : 'Terjadi kesalahan'));
+  }
   return data;
 }
 api.get = (p, query) => api(p, { query });
