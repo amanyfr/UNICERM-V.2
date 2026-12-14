@@ -245,13 +245,36 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 @keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
 
 /* ---------- Auth ---------- */
-.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); background: #F3F1EC; }
-.auth-photo { position: relative; margin: 14px; border-radius: 28px; overflow: hidden; background: #161616 url('/auth-bg.jpg') center / cover; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 32px; min-height: 560px; }
-.auth-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,18,0.15) 0%, rgba(8,10,18,0.55) 100%); }
-.auth-photo > * { position: relative; z-index: 1; }
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(460px, 1fr); background: #F3F1EC; }
 .auth-form { display: flex; align-items: center; justify-content: center; padding: 32px 24px; position: relative; isolation: isolate; overflow: hidden; }
 .auth-box { width: min(420px, 100%); }
-@media (max-width: 900px) { .auth { grid-template-columns: 1fr; } .auth-photo { display: none; } .auth-form { align-items: flex-start; padding-top: 28px; } }
+/* Panel kiri: gradasi CSS (tajam di semua ukuran layar) + pratinjau fitur */
+.auth-panel { position: sticky; top: 14px; height: calc(100vh - 28px); min-height: 560px; margin: 14px; border-radius: 28px; overflow: hidden; isolation: isolate; background: radial-gradient(120% 80% at 50% 0%, #2A1D14 0%, #14100D 60%); color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 36px 40px; }
+.auth-mesh { position: absolute; inset: 0; z-index: -2; }
+.auth-mesh i { position: absolute; display: block; border-radius: 999px; filter: blur(70px); }
+.auth-mesh .m1 { width: 62%; height: 46%; right: -14%; top: -10%; background: #F7A93A; opacity: .5; animation: melayang 14s ease-in-out infinite alternate; }
+.auth-mesh .m2 { width: 70%; height: 52%; left: -20%; bottom: -16%; background: #E07A3F; opacity: .6; animation: melayang 18s ease-in-out infinite alternate-reverse; }
+.auth-mesh .m3 { width: 46%; height: 38%; right: 4%; bottom: 10%; background: #B4471F; opacity: .55; animation: melayang 16s ease-in-out infinite alternate; }
+.auth-mesh .m4 { width: 40%; height: 30%; left: 18%; top: 22%; background: #FFD27A; opacity: .16; }
+.auth-grain { position: absolute; inset: 0; z-index: -1; opacity: .18; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes melayang { from { transform: translate(0, 0) scale(1); } to { transform: translate(6%, 5%) scale(1.08); } }
+.auth-preview { position: relative; height: 300px; max-width: 460px; width: 100%; margin: 0 auto; }
+.auth-orb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -55%); }
+.glass-card { position: absolute; border-radius: 20px; padding: 14px 16px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+.kartu-poin { left: 0; top: 6px; width: 210px; display: flex; flex-direction: column; gap: 6px; animation: apung 7s ease-in-out infinite; }
+.kartu-poin strong { font-size: 34px; line-height: 1; letter-spacing: -0.03em; }
+.kartu-chat { right: 0; bottom: 0; width: 250px; animation: apung 8s ease-in-out infinite reverse; }
+.kartu-chat p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; }
+.mini-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #E9E6E0; color: #222; }
+.mini-progress { height: 5px; border-radius: 9px; background: rgba(255,255,255,.18); overflow: hidden; }
+.mini-progress i { display: block; height: 100%; width: 70%; background: linear-gradient(90deg, #F9D02C, #E07A3F); }
+@keyframes apung { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.auth-judul { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; margin: 0 0 16px; }
+.auth-fitur { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.auth-fitur li { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 999px; font-size: 13px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); }
+@media (prefers-reduced-motion: reduce) { .auth-mesh i, .kartu-poin, .kartu-chat { animation: none; } }
+@media (max-height: 700px) { .auth-preview { display: none; } }
+@media (max-width: 900px) { .auth { grid-template-columns: 1fr; } .auth-panel { display: none; } .auth-form { align-items: flex-start; padding-top: 28px; } }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--kicker); font-size: 12.5px; margin: 6px 0; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
@@ -293,3 +316,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .kosong-ringkas .btn { width: 100%; }
   .blobs svg:first-of-type { display: none; }
 }
+
+.auth-logo-form { display: none; }
+.auth-box .kicker { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 900px) { .auth-logo-form { display: flex; } }
