@@ -74,63 +74,74 @@ export function CustomerShell({ kicker, title, actions, children, bare }) {
   );
 }
 
-const ADMIN_TABS = [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/campaign', 'Campaign', 'mega'], ['/admin/benefit', 'Benefit', 'gift']];
-const ADMIN_MORE = [['/admin/lead', 'Calon Customer'], ['/admin/transaksi', 'Transaksi & Impor'], ['/admin/pengetahuan', 'Basis Pengetahuan'], ['/admin/reaktivasi', 'Template Reaktivasi'], ['/admin/verifikasi', 'Verifikasi Kode'], ['/admin/akun', 'Akun Internal'], ['/admin/pengaturan', 'Pengaturan'], ['/admin/log', 'Log Aktivitas']];
-const CS_TABS = [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/verifikasi', 'Verifikasi Kode', 'check'], ['/cs/customer', 'Customer', 'users'], ['/cs/transaksi', 'Transaksi WA', 'bag'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']];
+// Menu staf dikelompokkan agar semua halaman terlihat di sidebar.
+const ADMIN_MENU = [
+  ['Utama', [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/lead', 'Calon Customer', 'userplus']]],
+  ['Pemasaran', [['/admin/campaign', 'Campaign', 'mega'], ['/admin/reaktivasi', 'Template Reaktivasi', 'refresh'], ['/admin/benefit', 'Benefit', 'gift'], ['/admin/verifikasi', 'Verifikasi Kode', 'check']]],
+  ['Data', [['/admin/transaksi', 'Transaksi & Impor', 'upload'], ['/admin/pengetahuan', 'Basis Pengetahuan', 'book']]],
+  ['Sistem', [['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']]],
+];
+const CS_MENU = [
+  ['Layanan', [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']]],
+  ['Customer', [['/cs/customer', 'Customer', 'users'], ['/cs/verifikasi', 'Verifikasi Kode', 'check'], ['/cs/transaksi', 'Transaksi WA', 'bag']]],
+];
 
 export function StaffShell({ title, desc, actions, children }) {
   const { user, keluar } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const n = useBelumDibaca();
-  const [more, setMore] = useState(false);
   const [open, setOpen] = useState(false);
-  const [akun, setAkun] = useState(false);
-  const ref = useRef();
-  useEffect(() => { setMore(false); setOpen(false); setAkun(false); }, [loc.pathname]);
+  useEffect(() => { setOpen(false); }, [loc.pathname]);
   useEffect(() => {
-    const f = (e) => { if (!ref.current?.contains(e.target)) { setMore(false); setAkun(false); } };
-    document.addEventListener('mousedown', f);
-    return () => document.removeEventListener('mousedown', f);
-  }, []);
+    if (!open) return undefined;
+    const f = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', f);
+    return () => document.removeEventListener('keydown', f);
+  }, [open]);
   const admin = user?.role === 'ADMIN';
-  const tabs = admin ? ADMIN_TABS : CS_TABS;
-  const aktif = (to) => (to === '/admin' || to === '/cs' ? loc.pathname === to || (to === '/cs' && loc.pathname.startsWith('/cs/tiket')) : loc.pathname.startsWith(to));
-  const moreAktif = admin && ADMIN_MORE.find(([to]) => loc.pathname.startsWith(to));
+  const menu = admin ? ADMIN_MENU : CS_MENU;
   const base = admin ? '/admin' : '/cs';
+  const aktif = (to) => (to === base ? loc.pathname === to || (to === '/cs' && loc.pathname.startsWith('/cs/tiket')) : loc.pathname.startsWith(to));
+  const keluarAkun = async () => { await keluar(); nav('/masuk'); };
   return (
-    <div className="s-page">
-      <header className="s-hero">
-        <div className="bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
-        <div className="s-bar" ref={ref}>
-          <Link to={base} className="row" style={{ textDecoration: 'none', color: '#fff', gap: 10 }}><Aster /><span className="wordmark" style={{ fontSize: 26 }}>UNICeRM</span></Link>
-          <nav className={`s-nav${open ? ' open' : ''}`} aria-label="Menu staf">
-            {tabs.map(([to, label, ic]) => <Link key={to} to={to} className={`pill${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={15} />{label}</Link>)}
-            {admin && (
-              <div className="more">
-                <button type="button" className={`pill${moreAktif ? ' active' : ''}`} aria-haspopup="true" aria-expanded={more} onClick={() => setMore((v) => !v)}>{moreAktif ? moreAktif[1] : 'Lainnya'}<Icon name="arrow" size={14} style={{ transform: 'rotate(90deg)' }} /></button>
-                {more && <div className="more-menu" role="menu">{ADMIN_MORE.map(([to, label]) => <Link key={to} to={to} role="menuitem" className={loc.pathname.startsWith(to) ? 'active' : ''}>{label}</Link>)}</div>}
-              </div>
-            )}
-          </nav>
-          <div className="row" style={{ gap: 10 }}>
-            <button className="ghost-btn s-burger" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}><Icon name="menu" /></button>
-            <Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
-            <div className="more">
-              <button className="avatar y" style={{ cursor: 'pointer' }} aria-label="Menu akun" aria-expanded={akun} onClick={() => setAkun((v) => !v)}>{inisial(user?.nama)}</button>
-              {akun && <div className="more-menu" role="menu" style={{ color: 'var(--ink)' }}>
-                <div style={{ padding: '8px 12px 10px' }}><strong>{user?.nama}</strong><div className="tiny muted">{admin ? 'Admin' : 'Customer Service'} · @{user?.username}</div></div>
-                <a href="/" role="menuitem" onClick={async (e) => { e.preventDefault(); await keluar(); nav('/masuk'); }}><Icon name="logout" size={15} style={{ verticalAlign: -3, marginRight: 8 }} />Keluar</a>
-              </div>}
+    <div className="s-page s-layout">
+      <aside className={`s-side${open ? ' open' : ''}`} aria-label="Menu staf">
+        <Link to={base} className="s-logo"><Aster /><span className="wordmark">UNICeRM</span></Link>
+        <nav className="s-menu">
+          {menu.map(([grup, items]) => (
+            <div key={grup} className="s-grup">
+              <p className="s-grup-label">{grup}</p>
+              {items.map(([to, label, ic]) => (
+                <Link key={to} to={to} className={`s-item${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={17} />{label}</Link>
+              ))}
             </div>
+          ))}
+        </nav>
+        <div className="s-akun">
+          <span className="avatar y">{inisial(user?.nama)}</span>
+          <div className="grow" style={{ minWidth: 0 }}><strong className="small">{user?.nama}</strong><div className="tiny">{admin ? 'Admin' : 'Customer Service'} · @{user?.username}</div></div>
+          <button className="s-keluar" onClick={keluarAkun} aria-label="Keluar" title="Keluar"><Icon name="logout" size={17} /></button>
+        </div>
+      </aside>
+      {open && <div className="s-scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
+      <div className="s-konten">
+        <header className="s-hero">
+          <div className="bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
+          <div className="s-bar">
+            <div className="row s-bar-kiri" style={{ gap: 10 }}>
+              <button className="ghost-btn s-burger" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button>
+              <Link to={base} className="s-logo s-logo-mob"><Aster /><span className="wordmark">UNICeRM</span></Link>
+            </div>
+            <Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
           </div>
-        </div>
-        <div className="s-title">
-          <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
-          {actions && <div className="row wrap">{actions}</div>}
-        </div>
-      </header>
-      <main className="s-main" id="isi">{children}</main>
+          <div className="s-title">
+            <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
+            {actions && <div className="row wrap">{actions}</div>}
+          </div>
+        </header>
+        <main className="s-main" id="isi">{children}</main>
+      </div>
     </div>
   );
 }
