@@ -520,8 +520,8 @@ Antarmuka UNICeRM memakai warna dari logo Uni Inside (hitam dan kuning) dengan l
 
 | Peran | Nama | Hex | Penggunaan |
 |---|---|---|---|
-| Utama | Charcoal | #161616 | Teks utama, navbar, tombol utama, kartu penawaran |
-| Aksen 1 | Uni Yellow | #F9D02C | Menu aktif di navbar gelap, tombol di atas latar gelap, avatar, badge penting; teks di atasnya selalu Charcoal |
+| Utama | Charcoal | #161616 | Teks utama, menu pil customer, tombol utama, kartu penawaran |
+| Aksen 1 | Uni Yellow | #F9D02C | Menu aktif di menu pil customer dan sidebar staf, logo dan avatar Uni Bot, tombol di atas latar gelap, badge penting; teks di atasnya selalu Charcoal |
 | Aksen 2 | Craft Amber | #E2A44A | Gradasi latar, grafik, label tier |
 | Aksen 3 | Ember Orange | #E2723A | Titik notifikasi baru, akhir gradasi progres poin |
 | Latar | Cream | #F3F1EC → #F7E8C6 | Gradasi latar halaman dari atas ke bawah |
