@@ -2,6 +2,8 @@ const P = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   shield: <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />,
   userplus: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" /></>,
+  panel: <><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="M9 4v16" /></>,
+  dots: <><circle cx="12" cy="5.5" r=".9" fill="currentColor" /><circle cx="12" cy="12" r=".9" fill="currentColor" /><circle cx="12" cy="18.5" r=".9" fill="currentColor" /></>,
   bot: <><path d="M8.5 3.5h7A5.5 5.5 0 0 1 21 9v2a5.5 5.5 0 0 1-5.5 5.5H9.5L5 20l1-4.1A5.5 5.5 0 0 1 3 11V9a5.5 5.5 0 0 1 5.5-5.5z" /><path d="M8.5 8v2.6a2.3 2.3 0 0 0 4.6 0V8" /><path d="M16.6 6.4v2.2M15.5 7.5h2.2" /></>,
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   bag: <><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,

@@ -74,88 +74,100 @@ export function CustomerShell({ kicker, title, actions, children, bare }) {
   );
 }
 
-// Semua menu staf tampil sebagai bubble; strip bisa digeser bila tidak muat.
-const ADMIN_TABS = [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/lead', 'Calon Customer', 'userplus'],
-  ['/admin/campaign', 'Campaign', 'mega'], ['/admin/reaktivasi', 'Template Reaktivasi', 'refresh'], ['/admin/benefit', 'Benefit', 'gift'], ['/admin/verifikasi', 'Verifikasi Kode', 'check'],
-  ['/admin/transaksi', 'Transaksi & Impor', 'upload'], ['/admin/pengetahuan', 'Basis Pengetahuan', 'book'], ['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']];
-const CS_TABS = [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/verifikasi', 'Verifikasi Kode', 'check'], ['/cs/customer', 'Customer', 'users'], ['/cs/transaksi', 'Transaksi WA', 'bag'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']];
-
-function NavStrip({ tabs, aktif }) {
-  const ref = useRef();
-  const [ujung, setUjung] = useState({ kiri: false, kanan: false });
-  const cek = () => {
-    const el = ref.current;
-    if (el) setUjung({ kiri: el.scrollLeft > 4, kanan: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-  };
-  useEffect(() => {
-    const el = ref.current;
-    el?.querySelector('.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-    cek();
-    // Roda mouse vertikal menggeser strip ke samping selama masih bisa digeser.
-    const roda = (e) => {
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      const maks = el.scrollWidth - el.clientWidth;
-      if (maks <= 0 || (e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= maks)) return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY;
-    };
-    el?.addEventListener('wheel', roda, { passive: false });
-    window.addEventListener('resize', cek);
-    return () => { window.removeEventListener('resize', cek); el?.removeEventListener('wheel', roda); };
-  }, []);
-  const geser = (arah) => ref.current?.scrollBy({ left: arah * ref.current.clientWidth * 0.6, behavior: 'smooth' });
-  return (
-    <div className={`s-strip${ujung.kiri ? ' fade-l' : ''}${ujung.kanan ? ' fade-r' : ''}`}>
-      {ujung.kiri && <button type="button" className="s-geser kiri" aria-label="Geser menu ke kiri" onClick={() => geser(-1)}><Icon name="back" size={16} /></button>}
-      <nav ref={ref} className="s-nav" aria-label="Menu staf" onScroll={cek}>
-        {tabs.map(([to, label, ic]) => <Link key={to} to={to} className={`pill${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={15} />{label}</Link>)}
-      </nav>
-      {ujung.kanan && <button type="button" className="s-geser kanan" aria-label="Geser menu ke kanan" onClick={() => geser(1)}><Icon name="arrow" size={16} /></button>}
-    </div>
-  );
-}
+// Sidebar staf dua panel: rail ikon per bagian + panel daftar menu bagian yang dipilih.
+const ADMIN_MENU = [
+  { id: 'utama', label: 'Utama', icon: 'grid', items: [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/lead', 'Calon Customer', 'userplus']] },
+  { id: 'pemasaran', label: 'Pemasaran', icon: 'mega', items: [['/admin/campaign', 'Campaign', 'mega'], ['/admin/reaktivasi', 'Template Reaktivasi', 'refresh'], ['/admin/benefit', 'Benefit', 'gift'], ['/admin/verifikasi', 'Verifikasi Kode', 'check']] },
+  { id: 'data', label: 'Data', icon: 'book', items: [['/admin/transaksi', 'Transaksi & Impor', 'upload'], ['/admin/pengetahuan', 'Basis Pengetahuan', 'book']] },
+  { id: 'sistem', label: 'Sistem', icon: 'gear', bawah: true, items: [['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']] },
+];
+const CS_MENU = [
+  { id: 'layanan', label: 'Layanan', icon: 'ticket', items: [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']] },
+  { id: 'customer', label: 'Customer', icon: 'users', items: [['/cs/customer', 'Customer', 'users'], ['/cs/verifikasi', 'Verifikasi Kode', 'check'], ['/cs/transaksi', 'Transaksi WA', 'bag']] },
+];
+const bacaPanel = () => { try { return localStorage.getItem('unicerm.panel') !== 'tutup'; } catch { return true; } };
 
 export function StaffShell({ title, desc, actions, children }) {
   const { user, keluar } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const n = useBelumDibaca();
-  const [akun, setAkun] = useState(false);
-  const ref = useRef();
-  useEffect(() => { setAkun(false); }, [loc.pathname]);
-  useEffect(() => {
-    const f = (e) => { if (!ref.current?.contains(e.target)) setAkun(false); };
-    document.addEventListener('mousedown', f);
-    return () => document.removeEventListener('mousedown', f);
-  }, []);
   const admin = user?.role === 'ADMIN';
-  const tabs = admin ? ADMIN_TABS : CS_TABS;
+  const menu = admin ? ADMIN_MENU : CS_MENU;
   const base = admin ? '/admin' : '/cs';
   const aktif = (to) => (to === base ? loc.pathname === to || (to === '/cs' && loc.pathname.startsWith('/cs/tiket')) : loc.pathname.startsWith(to));
+  const grupAktif = menu.find((g) => g.items.some(([to]) => aktif(to)))?.id || menu[0].id;
+  const [grup, setGrup] = useState(grupAktif);
+  const [panel, setPanel] = useState(bacaPanel);
+  const [laci, setLaci] = useState(false);
+  const [akun, setAkun] = useState(false);
+  const ref = useRef();
+  useEffect(() => { setGrup(grupAktif); setLaci(false); setAkun(false); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const f = (e) => { if (!ref.current?.contains(e.target)) setAkun(false); };
+    const k = (e) => { if (e.key === 'Escape') { setLaci(false); setAkun(false); } };
+    document.addEventListener('mousedown', f); document.addEventListener('keydown', k);
+    return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); };
+  }, []);
+  const aturPanel = (v) => { setPanel(v); try { localStorage.setItem('unicerm.panel', v ? 'buka' : 'tutup'); } catch { /* abaikan */ } };
+  const pilihGrup = (id) => { setGrup(id); if (!panel) aturPanel(true); };
+  const g = menu.find((x) => x.id === grup) || menu[0];
+  const railBtn = (x) => (
+    <button key={x.id} type="button" className={`sb-rail-btn${(panel ? grup === x.id : grupAktif === x.id) ? ' on' : ''}${grupAktif === x.id ? ' here' : ''}`} onClick={() => pilihGrup(x.id)} title={x.label} aria-label={x.label} aria-pressed={grup === x.id}>
+      <Icon name={x.icon} size={19} />
+    </button>
+  );
   return (
-    <div className="s-page">
-      <header className="s-hero">
-        <div className="bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
-        <div className="s-bar">
-          <Link to={base} className="row s-brand" style={{ textDecoration: 'none', color: '#fff', gap: 10 }}><Aster /><span className="wordmark" style={{ fontSize: 26 }}>UNICeRM</span></Link>
-          <NavStrip tabs={tabs} aktif={aktif} />
-          <div className="row s-kanan" style={{ gap: 10 }} ref={ref}>
-            <Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
-            <div className="more">
-              <button className="avatar y" style={{ cursor: 'pointer' }} aria-label="Menu akun" aria-expanded={akun} onClick={() => setAkun((v) => !v)}>{inisial(user?.nama)}</button>
-              {akun && <div className="more-menu" role="menu" style={{ color: 'var(--ink)' }}>
-                <div style={{ padding: '8px 12px 10px' }}><strong>{user?.nama}</strong><div className="tiny muted">{admin ? 'Admin' : 'Customer Service'} · @{user?.username}</div></div>
+    <div className={`s-page sb-layout${panel ? '' : ' sb-tutup'}`}>
+      <div className="sb-bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
+      <aside className={`sb${laci ? ' laci' : ''}`} aria-label="Menu staf">
+        <div className="sb-rail">
+          <Link to={base} className="sb-logo" aria-label="UNICeRM"><Aster size={22} /></Link>
+          <div className="sb-rail-grup">{menu.filter((x) => !x.bawah).map(railBtn)}</div>
+          <div className="sb-rail-grup" style={{ marginTop: 'auto' }}>
+            {menu.filter((x) => x.bawah).map(railBtn)}
+            <Link to={`${base}/notifikasi`} className={`sb-rail-btn${loc.pathname.endsWith('/notifikasi') ? ' on' : ''}`} title="Notifikasi" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" size={19} />{n > 0 && <span className="dot" />}</Link>
+          </div>
+          <button type="button" className="avatar y sb-ava" onClick={() => aturPanel(!panel)} title={user?.nama} aria-label="Buka atau tutup panel menu">{inisial(user?.nama)}</button>
+        </div>
+        {panel && (
+          <div className="sb-panel">
+            <div className="sb-head">
+              <div><p className="sb-kicker">{admin ? 'Admin' : 'Customer Service'}</p><h2>{g.label}</h2></div>
+              <button type="button" className="sb-ikon" onClick={() => aturPanel(false)} title="Tutup panel" aria-label="Tutup panel menu"><Icon name="panel" size={18} /></button>
+            </div>
+            <nav className="sb-list">
+              {g.items.map(([to, label, ic]) => (
+                <Link key={to} to={to} className={`sb-item${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={17} />{label}</Link>
+              ))}
+            </nav>
+            <div className="sb-user" ref={ref}>
+              <div className="grow" style={{ minWidth: 0 }}><strong>{user?.nama}</strong><span>@{user?.username}</span></div>
+              <button type="button" className="sb-ikon" aria-label="Menu akun" aria-expanded={akun} onClick={() => setAkun((v) => !v)}><Icon name="dots" size={18} /></button>
+              {akun && <div className="more-menu sb-akun-menu" role="menu">
                 <a href="/" role="menuitem" onClick={async (e) => { e.preventDefault(); await keluar(); nav('/masuk'); }}><Icon name="logout" size={15} style={{ verticalAlign: -3, marginRight: 8 }} />Keluar</a>
               </div>}
             </div>
           </div>
-        </div>
-        <div className="s-title">
-          <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
-          {actions && <div className="row wrap">{actions}</div>}
-        </div>
-      </header>
-      <main className="s-main" id="isi">{children}</main>
+        )}
+      </aside>
+      {laci && <div className="s-scrim" onClick={() => setLaci(false)} aria-hidden="true" />}
+      <div className="sb-konten">
+        <header className="s-hero">
+          <div className="s-bar sb-bar-mob">
+            <div className="row" style={{ gap: 10 }}>
+              <button className="ghost-btn" aria-label="Buka menu" aria-expanded={laci} onClick={() => { aturPanel(true); setLaci(true); }}><Icon name="menu" /></button>
+              <Link to={base} className="row" style={{ textDecoration: 'none', color: '#fff', gap: 8 }}><Aster /><span className="wordmark" style={{ fontSize: 22 }}>UNICeRM</span></Link>
+            </div>
+            <Link to={`${base}/notifikasi`} className="ghost-btn" aria-label="Notifikasi"><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
+          </div>
+          <div className="s-title">
+            <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
+            {actions && <div className="row wrap">{actions}</div>}
+          </div>
+        </header>
+        <main className="s-main" id="isi">{children}</main>
+      </div>
     </div>
   );
 }
