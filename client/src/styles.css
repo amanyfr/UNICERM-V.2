@@ -207,26 +207,16 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 }
 
 /* ---------- Orb Uni Bot ---------- */
-.orb { position: relative; display: inline-block; flex-shrink: 0; }
-.orb .halo { position: absolute; inset: -38%; border-radius: 50%; background: radial-gradient(circle, rgba(249,176,60,0.30) 0%, rgba(249,176,60,0.10) 38%, rgba(249,176,60,0) 64%); animation: uo-halo 4s ease-in-out infinite; }
-.orb .ring { position: absolute; inset: -9%; border-radius: 50%; border: 1px solid rgba(255,255,255,0.75); background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.35) 100%); animation: uo-ring 4s ease-in-out infinite; }
-.orb .shadow { position: absolute; left: 14%; right: 14%; bottom: -10%; height: 14%; border-radius: 50%; background: rgba(170,80,20,0.28); filter: blur(6px); }
-.orb .body { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; isolation: isolate; background: radial-gradient(circle at 34% 28%, #FFF4D2 0%, #FBD15C 30%, #F4A03C 60%, #E06A34 86%, #C9502C 100%); box-shadow: 0 8% 20% rgba(214,100,40,0.28); animation: uo-breathe 4s ease-in-out infinite; }
-.orb .sw, .orb .sw2, .orb .gl { position: absolute; inset: 0; }
-.orb .sw { animation: uo-sway 9s ease-in-out infinite; }
-.orb .sw2 { animation: uo-swirl 18s linear infinite; }
-.orb .gl { animation: uo-glint 4s ease-in-out infinite; }
-.orb span span, .orb .sw > i, .orb .sw2 > i, .orb .gl > i { position: absolute; display: block; border-radius: 50%; }
+.orb { position: relative; display: inline-block; flex-shrink: 0; line-height: 0; }
+.orb svg { position: relative; display: block; overflow: visible; }
+.orb.big svg { filter: drop-shadow(0 10px 18px rgba(200,140,20,.28)); }
+.orb .halo { position: absolute; inset: -34%; border-radius: 50%; background: radial-gradient(circle, rgba(249,208,44,0.38) 0%, rgba(249,208,44,0.12) 40%, rgba(249,208,44,0) 66%); animation: uo-halo 4s ease-in-out infinite; }
+.orb .kilau { transform-box: fill-box; transform-origin: center; animation: uo-kilau 3.2s ease-in-out infinite; }
+.orb.thinking .kilau { animation: uo-kilau .9s ease-in-out infinite; }
 .orb.float { animation: uo-float 5s ease-in-out infinite; }
 @keyframes uo-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes uo-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
-@keyframes uo-swirl { to { transform: rotate(360deg); } }
 @keyframes uo-halo { 0%,100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
-@keyframes uo-ring { 0%,100% { opacity: .9; transform: scale(1); } 50% { opacity: .45; transform: scale(1.05); } }
-@keyframes uo-sway { 0%,100% { transform: rotate(-22deg) scale(1); } 50% { transform: rotate(22deg) scale(1.06); } }
-@keyframes uo-glint { 0%,100% { opacity: .95; } 50% { opacity: .7; } }
-.orb.thinking .body { animation: uo-breathe 1.2s ease-in-out infinite; }
-.orb.thinking .sw2 { animation-duration: 4s; }
+@keyframes uo-kilau { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.25) rotate(45deg); } }
 @media (prefers-reduced-motion: reduce) { .orb *, .orb.float, .spinner { animation: none !important; } }
 
 /* ---------- Chat ---------- */

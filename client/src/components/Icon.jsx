@@ -1,6 +1,6 @@
 const P = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
-  bot: <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />,
+  bot: <><path d="M8.5 3.5h7A5.5 5.5 0 0 1 21 9v2a5.5 5.5 0 0 1-5.5 5.5H9.5L5 20l1-4.1A5.5 5.5 0 0 1 3 11V9a5.5 5.5 0 0 1 5.5-5.5z" /><path d="M8.5 8v2.6a2.3 2.3 0 0 0 4.6 0V8" /><path d="M16.6 6.4v2.2M15.5 7.5h2.2" /></>,
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   bag: <><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
   ticket: <path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z" />,
@@ -44,9 +44,19 @@ export default function Icon({ name, size = 18, stroke = 1.9, ...rest }) {
     </svg>
   );
 }
-export const Aster = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#F9D02C" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" /></svg>
+// Logo UNICeRM: gelembung chat kuning dengan huruf U dan kilau.
+export const LOGO_BUBBLE = 'M34 2H66A32 32 0 0 1 98 34V46A32 32 0 0 1 66 78H38L12 96L18 72A32 32 0 0 1 2 46V34A32 32 0 0 1 34 2Z';
+export const LOGO_U = 'M26 25V45A13.5 13.5 0 0 0 53 45V25';
+export const LOGO_KILAU = 'M71 11Q72.4 19.6 81 21Q72.4 22.4 71 31Q69.6 22.4 61 21Q69.6 19.6 71 11Z';
+export const Logo = ({ size = 30, style }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{ flexShrink: 0, ...style }} aria-hidden="true">
+    <path d={LOGO_BUBBLE} fill="#F9D02C" />
+    <path d={LOGO_U} fill="none" stroke="#111" strokeWidth="11.5" strokeLinecap="round" />
+    <path d={LOGO_KILAU} fill="#111" />
+  </svg>
 );
+// Nama lama tetap dipakai di banyak halaman.
+export const Aster = ({ size = 22 }) => <Logo size={Math.round(size * 1.4)} />;
 export const Sparkle = ({ size = 22, style }) => (
   <svg width={size} height={size} viewBox="0 0 100 100" style={style} aria-hidden="true"><path d="M50 0C55 35 65 45 100 50C65 55 55 65 50 100C45 65 35 55 0 50C35 45 45 35 50 0Z" fill="#FFFFFF" /></svg>
 );

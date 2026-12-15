@@ -66,7 +66,7 @@ export default function Beranda() {
       <div className="grid g-side">
         <div className="stack">
           <section className="card" style={{ background: 'linear-gradient(135deg, #161616 0%, #2A2520 100%)', color: '#fff', border: 0, position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', right: -20, top: -20, opacity: .95 }}><Orb size={150} glow /></div>
+            <div style={{ position: 'absolute', right: 28, top: 26 }}><Orb size={92} glow /></div>
             <div style={{ position: 'relative', maxWidth: '62%' }}>
               <p className="kicker" style={{ color: 'rgba(255,255,255,.6)' }}>Saldo poin</p>
               <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>{angka(p.saldoPoin)}</div>
