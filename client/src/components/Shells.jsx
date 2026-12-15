@@ -74,74 +74,88 @@ export function CustomerShell({ kicker, title, actions, children, bare }) {
   );
 }
 
-// Menu staf dikelompokkan agar semua halaman terlihat di sidebar.
-const ADMIN_MENU = [
-  ['Utama', [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/lead', 'Calon Customer', 'userplus']]],
-  ['Pemasaran', [['/admin/campaign', 'Campaign', 'mega'], ['/admin/reaktivasi', 'Template Reaktivasi', 'refresh'], ['/admin/benefit', 'Benefit', 'gift'], ['/admin/verifikasi', 'Verifikasi Kode', 'check']]],
-  ['Data', [['/admin/transaksi', 'Transaksi & Impor', 'upload'], ['/admin/pengetahuan', 'Basis Pengetahuan', 'book']]],
-  ['Sistem', [['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']]],
-];
-const CS_MENU = [
-  ['Layanan', [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']]],
-  ['Customer', [['/cs/customer', 'Customer', 'users'], ['/cs/verifikasi', 'Verifikasi Kode', 'check'], ['/cs/transaksi', 'Transaksi WA', 'bag']]],
-];
+// Semua menu staf tampil sebagai bubble; strip bisa digeser bila tidak muat.
+const ADMIN_TABS = [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/lead', 'Calon Customer', 'userplus'],
+  ['/admin/campaign', 'Campaign', 'mega'], ['/admin/reaktivasi', 'Template Reaktivasi', 'refresh'], ['/admin/benefit', 'Benefit', 'gift'], ['/admin/verifikasi', 'Verifikasi Kode', 'check'],
+  ['/admin/transaksi', 'Transaksi & Impor', 'upload'], ['/admin/pengetahuan', 'Basis Pengetahuan', 'book'], ['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']];
+const CS_TABS = [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/verifikasi', 'Verifikasi Kode', 'check'], ['/cs/customer', 'Customer', 'users'], ['/cs/transaksi', 'Transaksi WA', 'bag'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']];
+
+function NavStrip({ tabs, aktif }) {
+  const ref = useRef();
+  const [ujung, setUjung] = useState({ kiri: false, kanan: false });
+  const cek = () => {
+    const el = ref.current;
+    if (el) setUjung({ kiri: el.scrollLeft > 4, kanan: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  };
+  useEffect(() => {
+    const el = ref.current;
+    el?.querySelector('.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    cek();
+    // Roda mouse vertikal menggeser strip ke samping selama masih bisa digeser.
+    const roda = (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const maks = el.scrollWidth - el.clientWidth;
+      if (maks <= 0 || (e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= maks)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el?.addEventListener('wheel', roda, { passive: false });
+    window.addEventListener('resize', cek);
+    return () => { window.removeEventListener('resize', cek); el?.removeEventListener('wheel', roda); };
+  }, []);
+  const geser = (arah) => ref.current?.scrollBy({ left: arah * ref.current.clientWidth * 0.6, behavior: 'smooth' });
+  return (
+    <div className={`s-strip${ujung.kiri ? ' fade-l' : ''}${ujung.kanan ? ' fade-r' : ''}`}>
+      {ujung.kiri && <button type="button" className="s-geser kiri" aria-label="Geser menu ke kiri" onClick={() => geser(-1)}><Icon name="back" size={16} /></button>}
+      <nav ref={ref} className="s-nav" aria-label="Menu staf" onScroll={cek}>
+        {tabs.map(([to, label, ic]) => <Link key={to} to={to} className={`pill${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={15} />{label}</Link>)}
+      </nav>
+      {ujung.kanan && <button type="button" className="s-geser kanan" aria-label="Geser menu ke kanan" onClick={() => geser(1)}><Icon name="arrow" size={16} /></button>}
+    </div>
+  );
+}
 
 export function StaffShell({ title, desc, actions, children }) {
   const { user, keluar } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const n = useBelumDibaca();
-  const [open, setOpen] = useState(false);
-  useEffect(() => { setOpen(false); }, [loc.pathname]);
+  const [akun, setAkun] = useState(false);
+  const ref = useRef();
+  useEffect(() => { setAkun(false); }, [loc.pathname]);
   useEffect(() => {
-    if (!open) return undefined;
-    const f = (e) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('keydown', f);
-    return () => document.removeEventListener('keydown', f);
-  }, [open]);
+    const f = (e) => { if (!ref.current?.contains(e.target)) setAkun(false); };
+    document.addEventListener('mousedown', f);
+    return () => document.removeEventListener('mousedown', f);
+  }, []);
   const admin = user?.role === 'ADMIN';
-  const menu = admin ? ADMIN_MENU : CS_MENU;
+  const tabs = admin ? ADMIN_TABS : CS_TABS;
   const base = admin ? '/admin' : '/cs';
   const aktif = (to) => (to === base ? loc.pathname === to || (to === '/cs' && loc.pathname.startsWith('/cs/tiket')) : loc.pathname.startsWith(to));
-  const keluarAkun = async () => { await keluar(); nav('/masuk'); };
   return (
-    <div className="s-page s-layout">
-      <aside className={`s-side${open ? ' open' : ''}`} aria-label="Menu staf">
-        <Link to={base} className="s-logo"><Aster /><span className="wordmark">UNICeRM</span></Link>
-        <nav className="s-menu">
-          {menu.map(([grup, items]) => (
-            <div key={grup} className="s-grup">
-              <p className="s-grup-label">{grup}</p>
-              {items.map(([to, label, ic]) => (
-                <Link key={to} to={to} className={`s-item${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={17} />{label}</Link>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <div className="s-akun">
-          <span className="avatar y">{inisial(user?.nama)}</span>
-          <div className="grow" style={{ minWidth: 0 }}><strong className="small">{user?.nama}</strong><div className="tiny">{admin ? 'Admin' : 'Customer Service'} · @{user?.username}</div></div>
-          <button className="s-keluar" onClick={keluarAkun} aria-label="Keluar" title="Keluar"><Icon name="logout" size={17} /></button>
-        </div>
-      </aside>
-      {open && <div className="s-scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
-      <div className="s-konten">
-        <header className="s-hero">
-          <div className="bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
-          <div className="s-bar">
-            <div className="row s-bar-kiri" style={{ gap: 10 }}>
-              <button className="ghost-btn s-burger" aria-label="Buka menu" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button>
-              <Link to={base} className="s-logo s-logo-mob"><Aster /><span className="wordmark">UNICeRM</span></Link>
-            </div>
+    <div className="s-page">
+      <header className="s-hero">
+        <div className="bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
+        <div className="s-bar">
+          <Link to={base} className="row s-brand" style={{ textDecoration: 'none', color: '#fff', gap: 10 }}><Aster /><span className="wordmark" style={{ fontSize: 26 }}>UNICeRM</span></Link>
+          <NavStrip tabs={tabs} aktif={aktif} />
+          <div className="row s-kanan" style={{ gap: 10 }} ref={ref}>
             <Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
+            <div className="more">
+              <button className="avatar y" style={{ cursor: 'pointer' }} aria-label="Menu akun" aria-expanded={akun} onClick={() => setAkun((v) => !v)}>{inisial(user?.nama)}</button>
+              {akun && <div className="more-menu" role="menu" style={{ color: 'var(--ink)' }}>
+                <div style={{ padding: '8px 12px 10px' }}><strong>{user?.nama}</strong><div className="tiny muted">{admin ? 'Admin' : 'Customer Service'} · @{user?.username}</div></div>
+                <a href="/" role="menuitem" onClick={async (e) => { e.preventDefault(); await keluar(); nav('/masuk'); }}><Icon name="logout" size={15} style={{ verticalAlign: -3, marginRight: 8 }} />Keluar</a>
+              </div>}
+            </div>
           </div>
-          <div className="s-title">
-            <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
-            {actions && <div className="row wrap">{actions}</div>}
-          </div>
-        </header>
-        <main className="s-main" id="isi">{children}</main>
-      </div>
+        </div>
+        <div className="s-title">
+          <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
+          {actions && <div className="row wrap">{actions}</div>}
+        </div>
+      </header>
+      <main className="s-main" id="isi">{children}</main>
     </div>
   );
 }
