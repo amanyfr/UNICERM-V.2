@@ -79,7 +79,7 @@ const ADMIN_MENU = [
   { id: 'utama', label: 'Utama', icon: 'grid', items: [['/admin', 'Ringkasan', 'grid'], ['/admin/tiket', 'Tiket', 'ticket'], ['/admin/customer', 'Customer', 'users'], ['/admin/lead', 'Calon Customer', 'userplus']] },
   { id: 'pemasaran', label: 'Pemasaran', icon: 'mega', items: [['/admin/campaign', 'Campaign', 'mega'], ['/admin/reaktivasi', 'Template Reaktivasi', 'refresh'], ['/admin/benefit', 'Benefit', 'gift'], ['/admin/verifikasi', 'Verifikasi Kode', 'check']] },
   { id: 'data', label: 'Data', icon: 'book', items: [['/admin/transaksi', 'Transaksi & Impor', 'upload'], ['/admin/pengetahuan', 'Basis Pengetahuan', 'book']] },
-  { id: 'sistem', label: 'Sistem', icon: 'gear', bawah: true, items: [['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']] },
+  { id: 'sistem', label: 'Sistem', icon: 'shield', items: [['/admin/akun', 'Akun Internal', 'shield'], ['/admin/pengaturan', 'Pengaturan', 'gear'], ['/admin/log', 'Log Aktivitas', 'clock']] },
 ];
 const CS_MENU = [
   { id: 'layanan', label: 'Layanan', icon: 'ticket', items: [['/cs', 'Antrean Tiket', 'ticket'], ['/cs/catat', 'Catat Tiket', 'plus'], ['/cs/dashboard', 'Dashboard Tiket', 'chart']] },
