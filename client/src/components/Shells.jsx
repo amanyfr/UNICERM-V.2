@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { inisial } from '../format.js';
 import Icon, { Aster, Sparkle } from './Icon.jsx';
 import { Loading } from './ui.jsx';
+import { BannerKertas, LatarKabur } from './Kertas.jsx';
 
 export function Blobs() {
   return (
@@ -15,6 +16,7 @@ export function Blobs() {
         <Sparkle size={14} style={{ right: '20%', top: 120, opacity: .85 }} />
         <Sparkle size={18} style={{ right: '7%', top: 236, opacity: .9 }} />
       </div>
+      <LatarKabur redup />
       <div className="blob-bottom" aria-hidden="true" />
     </>
   );
@@ -119,7 +121,8 @@ export function StaffShell({ title, desc, actions, children }) {
   );
   return (
     <div className={`s-page sb-layout${panel ? '' : ' sb-tutup'}`}>
-      <div className="sb-bg" aria-hidden="true"><img src="/auth-bg.jpg" alt="" /></div>
+      <LatarKabur redup />
+      <div className="sb-bg" aria-hidden="true"><BannerKertas depan="#F3EEE3" className="sb-banner" /></div>
       <aside className={`sb${laci ? ' laci' : ''}`} aria-label="Menu staf">
         <div className="sb-rail">
           <Link to={base} className="sb-logo" aria-label="UNICeRM"><Aster size={22} /></Link>

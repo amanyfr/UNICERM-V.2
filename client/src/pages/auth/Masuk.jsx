@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, guestToken } from '../../api.js';
 import { useAuth, beranda } from '../../auth.jsx';
-import Icon, { Logo } from '../../components/Icon.jsx';
+import Icon from '../../components/Icon.jsx';
+import { KartuSeni } from '../../components/Kertas.jsx';
 
 const GoogleG = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
@@ -65,11 +66,7 @@ export default function Masuk({ mode }) {
   };
 
   return (
-    <div className="ax">
-      <LatarKabur />
-      <main className={`ax-card${daftar ? ' daftar' : ''}`}>
-        <section className="ax-form">
-          <Link to="/" className="ax-merek"><Logo size={30} /><span className="wordmark">UNICeRM</span></Link>
+    <KartuSeni lebar={daftar}>
           <div className="ax-kepala">
             <h1>{daftar ? 'Daftar' : 'Masuk'}</h1>
             <p>{daftar ? 'Buat akun dan dapatkan 50 poin selamat datang.' : 'Selamat datang kembali di UNICeRM.'}</p>
@@ -108,49 +105,6 @@ export default function Masuk({ mode }) {
             {daftar ? <>Sudah punya akun? <Link to="/masuk">Masuk</Link></> : <>Belum punya akun? <Link to="/daftar">Daftar</Link></>}
             <span aria-hidden="true"> · </span><Link to="/" className="ax-redup">Tanya Uni Bot tanpa login</Link>
           </p>
-        </section>
-        <aside className="ax-seni" aria-hidden="true">
-          <LapisanKertas />
-          <div className="ax-seni-isi">
-            <Logo size={64} />
-            <h2>Satu akun untuk Uni-Smiles dan Uni Gift Studio.</h2>
-            <p>Tanya Uni Bot kapan saja, pantau tiket, dan kumpulkan poin dari setiap transaksi.</p>
-          </div>
-        </aside>
-      </main>
-    </div>
-  );
-}
-
-// Latar halaman: bentuk kuning-amber dan logo besar yang dikaburkan, seperti foto dengan fokus dangkal.
-function LatarKabur() {
-  return (
-    <div className="ax-latar" aria-hidden="true">
-      <i className="k1" /><i className="k2" /><i className="k3" />
-      <Logo size={260} style={{ position: 'absolute', left: '-60px', top: '-40px', filter: 'blur(14px)', opacity: 0.55, transform: 'rotate(-14deg)' }} />
-      <Logo size={340} style={{ position: 'absolute', right: '-90px', bottom: '-110px', filter: 'blur(18px)', opacity: 0.5, transform: 'rotate(12deg)' }} />
-      <Logo size={120} style={{ position: 'absolute', right: '12%', top: '6%', filter: 'blur(8px)', opacity: 0.4, transform: 'rotate(18deg)' }} />
-    </div>
-  );
-}
-
-// Lapisan kertas bergelombang: putih (paling depan), krem, kuning, amber, lalu foto charcoal di belakang.
-const WARNA_LAPIS = ['#E2A44A', '#F9D02C', '#F7E8C6', '#FFFFFF'];
-function gelombang(k) {
-  const d = (3 - k) * 22; // lapisan belakang menjorok lebih jauh ke kanan
-  const b = (3 - k) * 20; // dan sedikit lebih rendah di bawah
-  const x = (v) => v + d, y = (v) => v - b;
-  return `M0 0 H${x(122)} C${x(84)} 62 ${x(170)} 112 ${x(124)} 176 S${x(48)} 286 ${x(112)} 338 S${x(200)} 414 ${x(140)} ${y(470)} C${x(102)} ${y(508)} ${x(190)} ${y(552)} ${x(286)} ${y(532)} S400 ${y(516)} 400 ${y(516)} V600 H0 Z`;
-}
-function LapisanKertas() {
-  return (
-    <svg className="ax-lapis" viewBox="0 0 400 600" preserveAspectRatio="none">
-      <defs>
-        <filter id="ax-bayang" x="-10%" y="-10%" width="130%" height="130%">
-          <feDropShadow dx="7" dy="6" stdDeviation="7" floodColor="#3A2A0A" floodOpacity="0.32" />
-        </filter>
-      </defs>
-      {WARNA_LAPIS.map((w, k) => <path key={k} d={gelombang(k)} fill={w} filter="url(#ax-bayang)" />)}
-    </svg>
+    </KartuSeni>
   );
 }

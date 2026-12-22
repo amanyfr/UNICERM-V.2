@@ -2,18 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { Field, useToast } from '../../components/ui.jsx';
-import { Blobs } from '../../components/Shells.jsx';
-import { Aster } from '../../components/Icon.jsx';
+import { KartuSeni } from '../../components/Kertas.jsx';
 
 function Kotak({ kicker, title, children }) {
   return (
-    <div className="cream-bg" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 16px' }}>
-      <Blobs />
-      <div style={{ width: 'min(440px, 100%)' }}>
-        <Link to="/masuk" className="row" style={{ gap: 8, marginBottom: 24, textDecoration: 'none' }}><Aster size={20} /><span className="wordmark" style={{ fontSize: 24 }}>UNICeRM</span></Link>
-        <div className="card" style={{ padding: 28 }}><p className="kicker">{kicker}</p><h1 className="h2" style={{ fontSize: 22, marginBottom: 16 }}>{title}</h1>{children}</div>
-      </div>
-    </div>
+    <KartuSeni judul="Akunmu tetap aman bersama UNICeRM." teks="Tautan atur ulang password hanya berlaku 60 menit dan sekali pakai.">
+      <div className="ax-kepala"><p className="kicker" style={{ margin: 0 }}>{kicker}</p><h1>{title}</h1></div>
+      <div className="ax-isian" style={{ marginTop: 18 }}>{children}</div>
+      <p className="ax-ganti"><Link to="/masuk">Kembali ke halaman masuk</Link></p>
+    </KartuSeni>
   );
 }
 

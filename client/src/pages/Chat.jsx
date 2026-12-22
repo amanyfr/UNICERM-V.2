@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { CustomerShell, Blobs } from '../components/Shells.jsx';
+import { BannerKertas } from '../components/Kertas.jsx';
 import Orb from '../components/Orb.jsx';
 import Icon, { Aster } from '../components/Icon.jsx';
 import { Field, useToast } from '../components/ui.jsx';
@@ -93,18 +94,20 @@ export default function Chat() {
 
   const isi = (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: customer ? 'calc(100vh - 140px)' : 'calc(100vh - 100px)', maxWidth: 820, margin: '0 auto', width: '100%' }}>
-      <div className="row between wrap" style={{ margin: '14px 0 8px', gap: 10 }}>
-        <span />
-        {pesan.length > 0 && <button className="btn btn-ghost btn-sm" onClick={baru}><Icon name="refresh" size={15} />Chat baru</button>}
-      </div>
+      <div style={{ height: 14 }} />
 
       {pesan.length === 0 ? (
-        <div className="col" style={{ alignItems: 'center', textAlign: 'center', flex: 1, justifyContent: 'center', gap: 14, padding: '24px 0' }}>
-          <Orb size={132} glow />
-          <div>
-            <h1 className="h1" style={{ fontSize: 34, marginTop: 18 }}>{nama ? `Hai, ${nama}` : 'Hai, aku Uni Bot'}</h1>
-            <p className="muted" style={{ margin: '6px 0 0' }}>Satu asisten untuk photobooth dan kado. Tanya apa saja, aku kenali brand-nya otomatis.</p>
-          </div>
+        <div className="ch-sambut">
+          <BannerKertas depan="#FFFFFF" className="ch-banner">
+            <div className="ch-banner-isi">
+              <Orb size={84} glow />
+              <div>
+                <h1>{nama ? `Hai, ${nama}` : 'Hai, aku Uni Bot'}</h1>
+                <p>Satu asisten untuk photobooth dan kado. Tanya apa saja, aku kenali brand-nya otomatis.</p>
+              </div>
+            </div>
+          </BannerKertas>
+          <div className="ch-sambut-isi">
           <div className="row wrap" style={{ justifyContent: 'center', gap: 8 }}>
             <span className="brand-pill"><i style={{ background: 'var(--amber)' }} />Uni-Smiles · Photobooth</span>
             <span className="brand-pill"><i style={{ background: '#E07A3F' }} />Uni Gift Studio · Kado & hampers</span>
@@ -117,9 +120,18 @@ export default function Chat() {
           <div className="row wrap" style={{ justifyContent: 'center', gap: 8, maxWidth: 560 }}>
             {TOPIK.map((t) => <button key={t} className="chip" onClick={() => kirim(t)}>{t}</button>)}
           </div>
+          </div>
         </div>
       ) : (
-        <div className="col" style={{ flex: 1, gap: 14, padding: '12px 0 20px' }} aria-live="polite">
+        <div className="ch-percakapan">
+        <BannerKertas depan="#FFFFFF" className="ch-bar">
+          <div className="ch-bar-isi">
+            <Orb size={40} thinking={busy} />
+            <div className="grow"><strong>Uni Bot</strong><span>Uni-Smiles · Uni Gift Studio</span></div>
+            <button className="btn btn-glass btn-sm" onClick={baru}><Icon name="refresh" size={15} />Chat baru</button>
+          </div>
+        </BannerKertas>
+        <div className="col" style={{ flex: 1, gap: 14, padding: '6px 22px 24px' }} aria-live="polite">
           {pesan.map((p) => p.pengirim === 'CUSTOMER' ? (
             <div key={p.id} className="bubble-me">{p.isi}</div>
           ) : (
@@ -146,6 +158,7 @@ export default function Chat() {
           ))}
           {busy && <div className="row" style={{ gap: 10 }}><Orb size={30} thinking /><div className="bubble-bot typing" aria-label="Uni Bot sedang mengetik"><i /><i /><i /></div></div>}
           <div ref={bawah} />
+        </div>
         </div>
       )}
 

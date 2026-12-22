@@ -3,6 +3,7 @@ import { CustomerShell } from '../../components/Shells.jsx';
 import { useApi, Loading, ErrorBox, StatusTiket, TierBadge, Salin } from '../../components/ui.jsx';
 import Orb from '../../components/Orb.jsx';
 import Icon from '../../components/Icon.jsx';
+import { LapisanKertas } from '../../components/Kertas.jsx';
 import { angka, L, relatif, sisaWaktu, tgl } from '../../format.js';
 
 const kapital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -65,15 +66,16 @@ export default function Beranda() {
       )}
       <div className="grid g-side">
         <div className="stack">
-          <section className="card" style={{ background: 'linear-gradient(135deg, #161616 0%, #2A2520 100%)', color: '#fff', border: 0, position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', right: 28, top: 26 }}><Orb size={92} glow /></div>
+          <section className="card poin-kartu">
+            <LapisanKertas arah="pojok" depan="#FBF6EA" className="kertas pojok" />
+            <div className="poin-logo"><Orb size={88} glow /></div>
             <div style={{ position: 'relative', maxWidth: '62%' }}>
               <p className="kicker" style={{ color: 'rgba(255,255,255,.6)' }}>Saldo poin</p>
               <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 }}>{angka(p.saldoPoin)}</div>
               <p className="small" style={{ margin: '8px 0 0', color: 'rgba(255,255,255,.55)' }}>Total terkumpul {angka(p.totalPoinTerkumpul)} poin</p>
               <div className="row wrap" style={{ marginTop: 12, gap: 8 }}><TierBadge tier={p.tier} /><span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>Pengali ×{String(pengali).replace('.', ',')}</span></div>
             </div>
-            <div style={{ position: 'relative', marginTop: 22 }}>
+            <div className="poin-progres">
               {progres.berikutnya ? <>
                 <div className="row between small" style={{ marginBottom: 6, color: 'rgba(255,255,255,.75)' }}><span>Menuju {L.tier[progres.berikutnya]}</span><span>{angka(progres.kurang)} poin lagi</span></div>
                 <div className="progress" style={{ background: 'rgba(255,255,255,.14)' }}><i style={{ width: `${progres.persen}%` }} /></div>
