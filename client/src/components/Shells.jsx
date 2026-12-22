@@ -22,6 +22,41 @@ export function Blobs() {
   );
 }
 
+// Menu profil di kanan atas untuk semua peran: identitas, Edit profil (customer), dan Keluar.
+export function MenuProfil({ gelap }) {
+  const { user, keluar } = useAuth();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [buka, setBuka] = useState(false);
+  const ref = useRef();
+  useEffect(() => setBuka(false), [loc.pathname]);
+  useEffect(() => {
+    const f = (e) => { if (!ref.current?.contains(e.target)) setBuka(false); };
+    const k = (e) => { if (e.key === 'Escape') setBuka(false); };
+    document.addEventListener('mousedown', f); document.addEventListener('keydown', k);
+    return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); };
+  }, []);
+  const customer = user?.kind === 'customer';
+  const peran = customer ? 'Customer' : user?.role === 'ADMIN' ? 'Admin' : 'Customer Service';
+  return (
+    <div className="profil-menu" ref={ref}>
+      <button type="button" className={`avatar profil-btn${gelap ? ' y' : ''}`} aria-haspopup="menu" aria-expanded={buka} aria-label="Menu profil" onClick={() => setBuka((v) => !v)}>
+        {inisial(user?.nama)}
+      </button>
+      {buka && (
+        <div className="more-menu profil-pop" role="menu">
+          <div className="profil-kepala">
+            <span className="avatar y" aria-hidden="true">{inisial(user?.nama)}</span>
+            <div style={{ minWidth: 0 }}><strong>{user?.nama}</strong><span>@{user?.username} · {peran}</span></div>
+          </div>
+          {customer && <Link to="/profil" role="menuitem"><Icon name="edit" size={16} />Edit profil</Link>}
+          <a href="/masuk" role="menuitem" className="keluar" onClick={async (e) => { e.preventDefault(); await keluar(); nav('/masuk'); }}><Icon name="logout" size={16} />Keluar</a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function useBelumDibaca() {
   const loc = useLocation();
   const [n, setN] = useState(0);
@@ -58,7 +93,7 @@ export function CustomerShell({ kicker, title, actions, children, bare }) {
           </nav>
           <div className="c-actions">
             <Link to="/notifikasi" className="icon-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
-            <Link to="/profil" className="avatar" aria-label="Profil saya">{inisial(user?.nama)}</Link>
+            <MenuProfil />
           </div>
         </header>
         {!bare && (kicker || title) && (
@@ -90,8 +125,7 @@ const CS_MENU = [
 const bacaPanel = () => { try { return localStorage.getItem('unicerm.panel') !== 'tutup'; } catch { return true; } };
 
 export function StaffShell({ title, desc, actions, children }) {
-  const { user, keluar } = useAuth();
-  const nav = useNavigate();
+  const { user } = useAuth();
   const loc = useLocation();
   const n = useBelumDibaca();
   const admin = user?.role === 'ADMIN';
@@ -102,14 +136,11 @@ export function StaffShell({ title, desc, actions, children }) {
   const [grup, setGrup] = useState(grupAktif);
   const [panel, setPanel] = useState(bacaPanel);
   const [laci, setLaci] = useState(false);
-  const [akun, setAkun] = useState(false);
-  const ref = useRef();
-  useEffect(() => { setGrup(grupAktif); setLaci(false); setAkun(false); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setGrup(grupAktif); setLaci(false); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const f = (e) => { if (!ref.current?.contains(e.target)) setAkun(false); };
-    const k = (e) => { if (e.key === 'Escape') { setLaci(false); setAkun(false); } };
-    document.addEventListener('mousedown', f); document.addEventListener('keydown', k);
-    return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); };
+    const k = (e) => { if (e.key === 'Escape') setLaci(false); };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
   }, []);
   const aturPanel = (v) => { setPanel(v); try { localStorage.setItem('unicerm.panel', v ? 'buka' : 'tutup'); } catch { /* abaikan */ } };
   const pilihGrup = (id) => { setGrup(id); if (!panel) aturPanel(true); };
@@ -129,9 +160,7 @@ export function StaffShell({ title, desc, actions, children }) {
           <div className="sb-rail-grup">{menu.filter((x) => !x.bawah).map(railBtn)}</div>
           <div className="sb-rail-grup" style={{ marginTop: 'auto' }}>
             {menu.filter((x) => x.bawah).map(railBtn)}
-            <Link to={`${base}/notifikasi`} className={`sb-rail-btn${loc.pathname.endsWith('/notifikasi') ? ' on' : ''}`} title="Notifikasi" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" size={19} />{n > 0 && <span className="dot" />}</Link>
           </div>
-          <button type="button" className="avatar y sb-ava" onClick={() => aturPanel(!panel)} title={user?.nama} aria-label="Buka atau tutup panel menu">{inisial(user?.nama)}</button>
         </div>
         {panel && (
           <div className="sb-panel">
@@ -144,13 +173,6 @@ export function StaffShell({ title, desc, actions, children }) {
                 <Link key={to} to={to} className={`sb-item${aktif(to) ? ' active' : ''}`} aria-current={aktif(to) ? 'page' : undefined}><Icon name={ic} size={17} />{label}</Link>
               ))}
             </nav>
-            <div className="sb-user" ref={ref}>
-              <div className="grow" style={{ minWidth: 0 }}><strong>{user?.nama}</strong><span>@{user?.username}</span></div>
-              <button type="button" className="sb-ikon" aria-label="Menu akun" aria-expanded={akun} onClick={() => setAkun((v) => !v)}><Icon name="dots" size={18} /></button>
-              {akun && <div className="more-menu sb-akun-menu" role="menu">
-                <a href="/" role="menuitem" onClick={async (e) => { e.preventDefault(); await keluar(); nav('/masuk'); }}><Icon name="logout" size={15} style={{ verticalAlign: -3, marginRight: 8 }} />Keluar</a>
-              </div>}
-            </div>
           </div>
         )}
       </aside>
@@ -162,8 +184,9 @@ export function StaffShell({ title, desc, actions, children }) {
               <button className="ghost-btn" aria-label="Buka menu" aria-expanded={laci} onClick={() => { aturPanel(true); setLaci(true); }}><Icon name="menu" /></button>
               <Link to={base} className="row" style={{ textDecoration: 'none', color: '#fff', gap: 8 }}><Aster /><span className="wordmark" style={{ fontSize: 22 }}>UNICeRM</span></Link>
             </div>
-            <Link to={`${base}/notifikasi`} className="ghost-btn" aria-label="Notifikasi"><Icon name="bell" />{n > 0 && <span className="dot" />}</Link>
+            <div className="row" style={{ gap: 8 }}><Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link><MenuProfil gelap /></div>
           </div>
+          <div className="s-atas"><Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link><MenuProfil gelap /></div>
           <div className="s-title">
             <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
             {actions && <div className="row wrap">{actions}</div>}

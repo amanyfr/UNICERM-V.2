@@ -462,3 +462,18 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .ch-percakapan .bubble-bot { background: #F8F3E8; border-color: transparent; box-shadow: none; }
 @media (max-width: 720px) { .ch-percakapan { border-radius: 26px; } .ch-percakapan > .col { padding: 4px 14px 18px !important; } }
 @media (max-width: 960px) { .s-main .tabs { background: #fff; } }
+
+/* ---------- Menu profil kanan atas ---------- */
+.profil-menu { position: relative; }
+.profil-btn { border: 0; cursor: pointer; font: inherit; font-weight: 600; transition: box-shadow .2s; }
+.profil-btn:hover, .profil-btn[aria-expanded="true"] { box-shadow: 0 0 0 4px rgba(249,208,44,0.4); }
+.profil-pop { min-width: 240px; }
+.profil-kepala { display: flex; align-items: center; gap: 10px; padding: 8px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.profil-kepala .avatar { width: 38px; height: 38px; font-size: 13px; border: 0; }
+.profil-kepala strong { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profil-kepala span:not(.avatar) { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profil-pop a { display: flex; align-items: center; gap: 10px; font-size: 13.5px; padding: 10px 12px; }
+.profil-pop a.keluar { color: var(--bad); }
+.profil-pop a.keluar:hover { background: var(--bad-bg); }
+.s-atas { position: absolute; z-index: 6; top: 22px; right: 40px; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 960px) { .s-atas { display: none; } }
