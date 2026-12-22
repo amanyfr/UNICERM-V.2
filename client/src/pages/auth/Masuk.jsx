@@ -21,17 +21,17 @@ function TombolGoogle({ label, kodeReferral, onDone, onError }) {
           try { onDone(await api.post('/auth/google', { credential, kodeReferral, guestToken: guestToken() })); } catch (e) { onError(e.message); }
         },
       });
-      window.google.accounts.id.renderButton(ref.current, { type: 'icon', theme: 'outline', size: 'large', shape: 'circle', locale: 'id' });
+      window.google.accounts.id.renderButton(ref.current, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.min(400, Math.max(240, ref.current.offsetWidth || 360)), locale: 'id' });
     };
     if (window.google?.accounts) return init();
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = init;
     document.head.appendChild(s);
   }, [cfg]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (cfg?.googleClientId) return <div ref={ref} className="ax-sosial-gsi" title={label} />;
+  if (cfg?.googleClientId) return <div ref={ref} className="ax-google-gsi" />;
   return (
-    <button type="button" className="ax-sosial" aria-label={label} title={label} onClick={() => onError('Login Google belum dikonfigurasi. Admin perlu mengisi GOOGLE_CLIENT_ID di server.')}>
-      <GoogleG />
+    <button type="button" className="ax-google" onClick={() => onError('Login Google belum dikonfigurasi. Admin perlu mengisi GOOGLE_CLIENT_ID di server.')}>
+      <GoogleG />Lanjutkan dengan Google
     </button>
   );
 }
@@ -99,7 +99,7 @@ export default function Masuk({ mode }) {
             {err && <div className="alert bad" role="alert">{err}</div>}
             <button className="ax-tombol" disabled={busy}>{busy ? 'Memproses…' : daftar ? 'Buat akun' : 'Masuk'}</button>
             <div className="ax-atau">atau {daftar ? 'daftar' : 'masuk'} dengan</div>
-            <div className="ax-sosial-baris">
+            <div className="ax-google-baris">
               <TombolGoogle label={daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'} kodeReferral={f.kodeReferral} onDone={selesai} onError={setErr} />
             </div>
             {!daftar && <Link to="/lupa-password" className="ax-tautan">Lupa username atau password?</Link>}

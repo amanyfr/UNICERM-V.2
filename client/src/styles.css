@@ -276,11 +276,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .ax-tombol:disabled { opacity: .6; cursor: default; }
 .ax-atau { display: flex; align-items: center; gap: 12px; color: var(--kicker); font-size: 12.5px; margin-top: 4px; }
 .ax-atau::before, .ax-atau::after { content: ''; flex: 1; height: 1px; background: rgba(34,34,34,0.14); }
-.ax-sosial-baris { display: flex; justify-content: center; gap: 12px; }
-.ax-sosial { width: 48px; height: 48px; border-radius: 14px; border: 1.5px solid rgba(34,34,34,0.14); background: #fff; display: grid; place-items: center; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .15s; }
-.ax-sosial:hover { border-color: var(--amber); box-shadow: 0 6px 14px rgba(150,100,20,0.12); transform: translateY(-1px); }
-.ax-sosial svg { width: 22px; height: 22px; }
-.ax-sosial-gsi { min-height: 44px; display: flex; justify-content: center; }
+.ax-google-baris { width: 100%; }
+.ax-google { width: 100%; min-height: 46px; border-radius: 999px; border: 1.5px solid rgba(34,34,34,0.16); background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 14px; color: var(--ink); cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.ax-google:hover { border-color: var(--amber); box-shadow: 0 6px 14px rgba(150,100,20,0.12); }
+.ax-google-gsi { width: 100%; min-height: 44px; display: flex; justify-content: center; }
 .ax-tautan { text-align: center; font-size: 13px; color: #9A6B1F; text-decoration: none; font-weight: 500; }
 .ax-tautan:hover { text-decoration: underline; }
 .ax-ganti { margin: 22px 0 0; font-size: 13px; color: var(--muted); max-width: 420px; }
@@ -313,7 +312,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .ax-input { background: rgba(255,255,255,0.85); }
 }
 @media (max-width: 420px) { .ax-dua { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .ax-card, .ax-form, .ax-seni-isi svg { animation: none !important; } .ax-tombol, .ax-sosial { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ax-card, .ax-form, .ax-seni-isi svg { animation: none !important; } .ax-tombol, .ax-google { transition: none; } }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--kicker); font-size: 12.5px; margin: 6px 0; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
