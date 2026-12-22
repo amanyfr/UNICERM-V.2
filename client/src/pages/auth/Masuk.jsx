@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, guestToken } from '../../api.js';
 import { useAuth, beranda } from '../../auth.jsx';
-import { Field } from '../../components/ui.jsx';
-import { Blobs } from '../../components/Shells.jsx';
-import Icon, { Aster } from '../../components/Icon.jsx';
+import Icon, { Logo } from '../../components/Icon.jsx';
 
 const GoogleG = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
@@ -23,17 +21,17 @@ function TombolGoogle({ label, kodeReferral, onDone, onError }) {
           try { onDone(await api.post('/auth/google', { credential, kodeReferral, guestToken: guestToken() })); } catch (e) { onError(e.message); }
         },
       });
-      window.google.accounts.id.renderButton(ref.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 360, locale: 'id' });
+      window.google.accounts.id.renderButton(ref.current, { type: 'icon', theme: 'outline', size: 'large', shape: 'circle', locale: 'id' });
     };
     if (window.google?.accounts) return init();
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = init;
     document.head.appendChild(s);
   }, [cfg]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (cfg?.googleClientId) return <div ref={ref} style={{ display: 'flex', justifyContent: 'center', minHeight: 44 }} />;
+  if (cfg?.googleClientId) return <div ref={ref} className="ax-sosial-gsi" title={label} />;
   return (
-    <button type="button" className="btn btn-light btn-block" style={{ minHeight: 46 }} onClick={() => onError('Login Google belum dikonfigurasi. Admin perlu mengisi GOOGLE_CLIENT_ID di server.')}>
-      <GoogleG />{label}
+    <button type="button" className="ax-sosial" aria-label={label} title={label} onClick={() => onError('Login Google belum dikonfigurasi. Admin perlu mengisi GOOGLE_CLIENT_ID di server.')}>
+      <GoogleG />
     </button>
   );
 }
@@ -67,52 +65,92 @@ export default function Masuk({ mode }) {
   };
 
   return (
-    <div className="auth">
-      <aside className="auth-photo">
-        <div className="row" style={{ gap: 10 }}><Aster /><span className="wordmark" style={{ fontSize: 28 }}>UNICeRM</span></div>
-        <div style={{ maxWidth: 420 }}>
-          <h2 style={{ fontFamily: 'var(--serif)', fontWeight: 500, fontSize: 40, lineHeight: 1.1, margin: '0 0 10px' }}>Satu akun untuk <span style={{ whiteSpace: 'nowrap' }}>Uni-Smiles</span> dan Uni Gift Studio.</h2>
-          <p style={{ margin: 0, color: 'rgba(255,255,255,.82)', fontSize: 15 }}>Tanya Uni Bot kapan saja, pantau tiket, kumpulkan poin dari setiap transaksi, dan tukar dengan benefit.</p>
-        </div>
-        <p className="small" style={{ margin: 0, color: 'rgba(255,255,255,.7)' }}>Uni Inside Media</p>
-      </aside>
-      <section className="auth-form">
-        <Blobs />
-        <div className="auth-box">
-          <Link to="/" className="row" style={{ textDecoration: 'none', gap: 8, marginBottom: 28, color: 'var(--ink)' }}><Aster size={20} /><span className="wordmark" style={{ fontSize: 24 }}>UNICeRM</span></Link>
-          <p className="kicker">{daftar ? 'Buat akun customer' : 'Selamat datang kembali'}</p>
-          <h1 className="h1" style={{ marginBottom: 6 }}>{daftar ? 'Daftar' : 'Masuk'}</h1>
-          <p className="muted" style={{ margin: '0 0 22px' }}>{daftar ? 'Dapatkan 50 poin selamat datang saat akun dibuat.' : 'Pakai email, username, atau akun Google.'}</p>
-          <form className="col" style={{ gap: 14 }} onSubmit={kirim} noValidate>
+    <div className="ax">
+      <LatarKabur />
+      <main className={`ax-card${daftar ? ' daftar' : ''}`}>
+        <section className="ax-form">
+          <Link to="/" className="ax-merek"><Logo size={30} /><span className="wordmark">UNICeRM</span></Link>
+          <div className="ax-kepala">
+            <h1>{daftar ? 'Daftar' : 'Masuk'}</h1>
+            <p>{daftar ? 'Buat akun dan dapatkan 50 poin selamat datang.' : 'Selamat datang kembali di UNICeRM.'}</p>
+          </div>
+          <form className="ax-isian" onSubmit={kirim} noValidate>
             {daftar ? <>
-              <Field label="Nama lengkap"><input className="input" value={f.nama} onChange={set('nama')} autoComplete="name" required /></Field>
-              <Field label="Username" hint="3–30 karakter, huruf kecil/angka/titik/garis bawah"><input className="input" value={f.username} onChange={(e) => setF((s) => ({ ...s, username: e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '') }))} autoComplete="username" maxLength={30} required /></Field>
-              <Field label="Email"><input className="input" type="email" value={f.email} onChange={set('email')} autoComplete="email" required /></Field>
-            </> : (
-              <Field label="Email atau username"><input className="input" value={f.identitas} onChange={set('identitas')} autoComplete="username" required autoFocus /></Field>
-            )}
-            <Field label="Password" hint={daftar ? 'minimal 8 karakter' : undefined}>
-              <div style={{ position: 'relative' }}>
-                <input className="input" type={lihat ? 'text' : 'password'} value={f.password} onChange={set('password')} autoComplete={daftar ? 'new-password' : 'current-password'} required minLength={daftar ? 8 : undefined} style={{ paddingRight: 70 }} />
-                <button type="button" className="btn btn-ghost btn-sm" style={{ position: 'absolute', right: 6, top: 6 }} onClick={() => setLihat((v) => !v)}>{lihat ? 'Sembunyi' : 'Lihat'}</button>
+              <div className="ax-dua">
+                <label className="ax-field"><span>Nama lengkap</span><input className="ax-input" value={f.nama} onChange={set('nama')} autoComplete="name" required /></label>
+                <label className="ax-field"><span>Username</span><input className="ax-input" value={f.username} onChange={(e) => setF((s) => ({ ...s, username: e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '') }))} autoComplete="username" maxLength={30} required aria-describedby="hint-username" /></label>
               </div>
-            </Field>
+              <p id="hint-username" className="ax-hint" style={{ marginTop: -6 }}>Username 3–30 karakter: huruf kecil, angka, titik, atau garis bawah.</p>
+              <label className="ax-field"><span>Email</span><input className="ax-input" type="email" value={f.email} onChange={set('email')} autoComplete="email" required /></label>
+            </> : (
+              <label className="ax-field"><span>Email atau username</span><input className="ax-input" value={f.identitas} onChange={set('identitas')} autoComplete="username" required autoFocus /></label>
+            )}
+            <label className="ax-field">
+              <span>Password{daftar && <em> · minimal 8 karakter</em>}</span>
+              <div className="ax-pw">
+                <input className="ax-input" type={lihat ? 'text' : 'password'} value={f.password} onChange={set('password')} autoComplete={daftar ? 'new-password' : 'current-password'} required minLength={daftar ? 8 : undefined} />
+                <button type="button" className="ax-mata" onClick={() => setLihat((v) => !v)} aria-label={lihat ? 'Sembunyikan password' : 'Tampilkan password'} aria-pressed={lihat}><Icon name={lihat ? 'eyeoff' : 'eye'} size={18} /></button>
+              </div>
+            </label>
             {daftar && <>
-              <Field label="Kode referral" hint="opsional"><input className="input" value={f.kodeReferral} onChange={(e) => setF((s) => ({ ...s, kodeReferral: e.target.value.toUpperCase() }))} maxLength={10} /></Field>
-              <label className="check"><input type="checkbox" checked={f.setuju} onChange={set('setuju')} /><span>Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi, termasuk penggunaan data transaksi untuk poin dan penawaran.</span></label>
+              <label className="ax-field"><span>Kode referral <em>· opsional</em></span><input className="ax-input" value={f.kodeReferral} onChange={(e) => setF((s) => ({ ...s, kodeReferral: e.target.value.toUpperCase() }))} maxLength={10} /></label>
+              <label className="check ax-setuju"><input type="checkbox" checked={f.setuju} onChange={set('setuju')} /><span>Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi, termasuk penggunaan data transaksi untuk poin dan penawaran.</span></label>
             </>}
-            {!daftar && <div style={{ textAlign: 'right', marginTop: -6 }}><Link to="/lupa-password" className="small" style={{ color: 'var(--muted)' }}>Lupa password?</Link></div>}
             {err && <div className="alert bad" role="alert">{err}</div>}
-            <button className="btn btn-dark btn-block" style={{ minHeight: 48 }} disabled={busy}>{busy ? 'Memproses…' : daftar ? 'Buat akun' : 'Masuk'}<Icon name="arrow" size={16} /></button>
-            <div className="divider">atau</div>
-            <TombolGoogle label={daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'} kodeReferral={f.kodeReferral} onDone={selesai} onError={setErr} />
+            <button className="ax-tombol" disabled={busy}>{busy ? 'Memproses…' : daftar ? 'Buat akun' : 'Masuk'}</button>
+            <div className="ax-atau">atau {daftar ? 'daftar' : 'masuk'} dengan</div>
+            <div className="ax-sosial-baris">
+              <TombolGoogle label={daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'} kodeReferral={f.kodeReferral} onDone={selesai} onError={setErr} />
+            </div>
+            {!daftar && <Link to="/lupa-password" className="ax-tautan">Lupa username atau password?</Link>}
           </form>
-          <p className="small muted" style={{ textAlign: 'center', marginTop: 22 }}>
-            {daftar ? <>Sudah punya akun? <Link to="/masuk" style={{ fontWeight: 600, color: 'var(--ink)' }}>Masuk</Link></> : <>Belum punya akun? <Link to="/daftar" style={{ fontWeight: 600, color: 'var(--ink)' }}>Daftar</Link></>}
+          <p className="ax-ganti">
+            {daftar ? <>Sudah punya akun? <Link to="/masuk">Masuk</Link></> : <>Belum punya akun? <Link to="/daftar">Daftar</Link></>}
+            <span aria-hidden="true"> · </span><Link to="/" className="ax-redup">Tanya Uni Bot tanpa login</Link>
           </p>
-          <p className="small" style={{ textAlign: 'center' }}><Link to="/" style={{ color: 'var(--muted)' }}>Tanya Uni Bot tanpa login</Link></p>
-        </div>
-      </section>
+        </section>
+        <aside className="ax-seni" aria-hidden="true">
+          <LapisanKertas />
+          <div className="ax-seni-isi">
+            <Logo size={64} />
+            <h2>Satu akun untuk Uni-Smiles dan Uni Gift Studio.</h2>
+            <p>Tanya Uni Bot kapan saja, pantau tiket, dan kumpulkan poin dari setiap transaksi.</p>
+          </div>
+        </aside>
+      </main>
     </div>
+  );
+}
+
+// Latar halaman: bentuk kuning-amber dan logo besar yang dikaburkan, seperti foto dengan fokus dangkal.
+function LatarKabur() {
+  return (
+    <div className="ax-latar" aria-hidden="true">
+      <i className="k1" /><i className="k2" /><i className="k3" />
+      <Logo size={260} style={{ position: 'absolute', left: '-60px', top: '-40px', filter: 'blur(14px)', opacity: 0.55, transform: 'rotate(-14deg)' }} />
+      <Logo size={340} style={{ position: 'absolute', right: '-90px', bottom: '-110px', filter: 'blur(18px)', opacity: 0.5, transform: 'rotate(12deg)' }} />
+      <Logo size={120} style={{ position: 'absolute', right: '12%', top: '6%', filter: 'blur(8px)', opacity: 0.4, transform: 'rotate(18deg)' }} />
+    </div>
+  );
+}
+
+// Lapisan kertas bergelombang: putih (paling depan), krem, kuning, amber, lalu foto charcoal di belakang.
+const WARNA_LAPIS = ['#E2A44A', '#F9D02C', '#F7E8C6', '#FFFFFF'];
+function gelombang(k) {
+  const d = (3 - k) * 22; // lapisan belakang menjorok lebih jauh ke kanan
+  const b = (3 - k) * 20; // dan sedikit lebih rendah di bawah
+  const x = (v) => v + d, y = (v) => v - b;
+  return `M0 0 H${x(122)} C${x(84)} 62 ${x(170)} 112 ${x(124)} 176 S${x(48)} 286 ${x(112)} 338 S${x(200)} 414 ${x(140)} ${y(470)} C${x(102)} ${y(508)} ${x(190)} ${y(552)} ${x(286)} ${y(532)} S400 ${y(516)} 400 ${y(516)} V600 H0 Z`;
+}
+function LapisanKertas() {
+  return (
+    <svg className="ax-lapis" viewBox="0 0 400 600" preserveAspectRatio="none">
+      <defs>
+        <filter id="ax-bayang" x="-10%" y="-10%" width="130%" height="130%">
+          <feDropShadow dx="7" dy="6" stdDeviation="7" floodColor="#3A2A0A" floodOpacity="0.32" />
+        </filter>
+      </defs>
+      {WARNA_LAPIS.map((w, k) => <path key={k} d={gelombang(k)} fill={w} filter="url(#ax-bayang)" />)}
+    </svg>
   );
 }
