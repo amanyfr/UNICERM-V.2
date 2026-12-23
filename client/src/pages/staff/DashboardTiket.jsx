@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { StaffShell } from '../../components/Shells.jsx';
 import { useApi, Loading, Stat } from '../../components/ui.jsx';
 import { Bars, HBars, Donut } from '../../components/Chart.jsx';
+import { Link } from 'react-router-dom';
+import Icon from '../../components/Icon.jsx';
+import { useAuth } from '../../auth.jsx';
 import { L } from '../../format.js';
+import BerandaStaf, { sapaan, ringkasSapaan, namaSapa } from './BerandaStaf.jsx';
 
 export function FilterTanggal({ q, setQ, terang }) {
   const kaca = terang ? ' kaca' : '';
@@ -45,13 +49,23 @@ export function PanelTiket({ d }) {
   );
 }
 
-// FR-G1: dasbor tiket untuk CS.
+// FR-G1: beranda dan dasbor tiket untuk CS.
 export default function DashboardTiket() {
+  const { user } = useAuth();
   const [q, setQ] = useState(awalRentang);
+  const beranda = useApi('/dashboard/beranda');
   const { data, loading } = useApi('/dashboard/tiket', q);
   return (
-    <StaffShell title="Dashboard tiket" desc="Kinerja penanganan keluhan dalam rentang tanggal terpilih." actions={<FilterTanggal q={q} setQ={setQ} terang />}>
-      {loading && !data ? <Loading /> : <PanelTiket d={data} />}
+    <StaffShell polos title={`${sapaan()}, ${namaSapa(user.nama)}`} desc={ringkasSapaan(beranda.data) || 'Kinerja penanganan keluhan dalam rentang tanggal terpilih.'}
+      actions={<><Link to="/cs/verifikasi" className="btn btn-light"><Icon name="check" size={16} />Verifikasi kode</Link><Link to="/cs/catat" className="btn btn-dark"><Icon name="plus" size={16} />Catat tiket</Link></>}>
+      {beranda.loading && !beranda.data ? <Loading /> : beranda.data && <BerandaStaf d={beranda.data} />}
+      <section id="analitik" className="bs-analitik">
+        <div className="row between wrap" style={{ gap: 12, marginBottom: 14 }}>
+          <div><h2 className="h2">Analitik tiket</h2><p className="muted small">Kinerja penanganan keluhan pada rentang tanggal terpilih.</p></div>
+          <FilterTanggal q={q} setQ={setQ} />
+        </div>
+        {loading && !data ? <Loading /> : data && <PanelTiket d={data} />}
+      </section>
     </StaffShell>
   );
 }

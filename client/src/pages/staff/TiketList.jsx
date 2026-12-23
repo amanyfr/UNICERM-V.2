@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth.jsx';
 import { StaffShell } from '../../components/Shells.jsx';
 import { useApi, Loading, ErrorBox, Empty, Prioritas, StatusTiket, Stat, Tabs } from '../../components/ui.jsx';
@@ -12,8 +12,10 @@ export default function TiketList() {
   const admin = user.role === 'ADMIN';
   const nav = useNavigate();
   const base = admin ? '/admin/tiket' : '/cs/tiket';
-  const [q, setQ] = useState({ status: 'aktif', prioritas: '', kategori: '', brand: '', eskalasi: admin ? '1' : '', saya: '', cari: '' });
-  const [cari, setCari] = useState('');
+  const [sp] = useSearchParams();
+  const awal = sp.get('cari') || '';
+  const [q, setQ] = useState({ status: 'aktif', prioritas: sp.get('prioritas') || '', kategori: '', brand: '', eskalasi: sp.has('eskalasi') ? sp.get('eskalasi') : awal ? '' : admin ? '1' : '', saya: sp.get('saya') || '', cari: awal });
+  const [cari, setCari] = useState(awal);
   const { data, loading, error, muat } = useApi('/tiket', q);
   const set = (k) => (e) => setQ({ ...q, [k]: e.target.value });
   const r = data?.ringkas;

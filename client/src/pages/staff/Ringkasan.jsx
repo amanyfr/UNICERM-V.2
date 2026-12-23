@@ -7,6 +7,7 @@ import Icon from '../../components/Icon.jsx';
 import { useAuth } from '../../auth.jsx';
 import { angka, L, rupiah } from '../../format.js';
 import { FilterTanggal, PanelTiket, awalRentang } from './DashboardTiket.jsx';
+import BerandaStaf, { sapaan, ringkasSapaan, namaSapa } from './BerandaStaf.jsx';
 
 const WSEG = { PROSPEK: '#B9AF9F', BARU: '#F9D02C', LOYAL: '#E2A44A', REGULER: '#7FA37F', BERISIKO: '#E2723A', TIDAK_AKTIF: '#161616' };
 
@@ -50,18 +51,27 @@ function PanelCampaign({ q }) {
   );
 }
 
-// FR-G1–G3: ringkasan Admin.
+// FR-G1–G3: beranda dan ringkasan Admin.
 export default function Ringkasan() {
   const { user } = useAuth();
   const [tab, setTab] = useState('tiket');
   const [q, setQ] = useState(awalRentang);
+  const beranda = useApi('/dashboard/beranda');
   const tiket = useApi(tab === 'tiket' ? '/dashboard/tiket' : null, q);
   return (
-    <StaffShell title={`Halo, ${user.nama.split(' ')[0]}`} desc="Ringkasan layanan, customer, dan campaign Uni-Smiles dan Uni Gift Studio." actions={<FilterTanggal q={q} setQ={setQ} terang />}>
-      <div style={{ marginBottom: 16 }}><Tabs value={tab} onChange={setTab} items={[{ value: 'tiket', label: 'Tiket' }, { value: 'customer', label: 'Customer & transaksi' }, { value: 'campaign', label: 'Campaign & Uni Bot' }]} /></div>
-      {tab === 'tiket' && (tiket.loading && !tiket.data ? <Loading /> : tiket.data && <PanelTiket d={tiket.data} />)}
-      {tab === 'customer' && <PanelCustomer q={q} />}
-      {tab === 'campaign' && <PanelCampaign q={q} />}
+    <StaffShell polos title={`${sapaan()}, ${namaSapa(user.nama)}`} desc={ringkasSapaan(beranda.data) || 'Ringkasan layanan, customer, dan campaign Uni-Smiles dan Uni Gift Studio.'}
+      actions={<><Link to="/admin/campaign" className="btn btn-light"><Icon name="mega" size={16} />Buat campaign</Link><Link to="/admin/tiket" className="btn btn-dark"><Icon name="ticket" size={16} />Lihat tiket</Link></>}>
+      {beranda.loading && !beranda.data ? <Loading /> : beranda.data && <BerandaStaf d={beranda.data} admin />}
+      <section id="analitik" className="bs-analitik">
+        <div className="row between wrap" style={{ gap: 12, marginBottom: 14 }}>
+          <div><h2 className="h2">Analitik</h2><p className="muted small">Kinerja layanan, customer, dan campaign pada rentang tanggal terpilih.</p></div>
+          <FilterTanggal q={q} setQ={setQ} />
+        </div>
+        <div style={{ marginBottom: 16 }}><Tabs value={tab} onChange={setTab} items={[{ value: 'tiket', label: 'Tiket' }, { value: 'customer', label: 'Customer & transaksi' }, { value: 'campaign', label: 'Campaign & Uni Bot' }]} /></div>
+        {tab === 'tiket' && (tiket.loading && !tiket.data ? <Loading /> : tiket.data && <PanelTiket d={tiket.data} />)}
+        {tab === 'customer' && <PanelCustomer q={q} />}
+        {tab === 'campaign' && <PanelCampaign q={q} />}
+      </section>
     </StaffShell>
   );
 }

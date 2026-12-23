@@ -124,7 +124,7 @@ const CS_MENU = [
 ];
 const bacaPanel = () => { try { return localStorage.getItem('unicerm.panel') !== 'tutup'; } catch { return true; } };
 
-export function StaffShell({ title, desc, actions, children }) {
+export function StaffShell({ title, desc, actions, children, polos }) {
   const { user } = useAuth();
   const loc = useLocation();
   const n = useBelumDibaca();
@@ -151,9 +151,9 @@ export function StaffShell({ title, desc, actions, children }) {
     </button>
   );
   return (
-    <div className={`s-page sb-layout${panel ? '' : ' sb-tutup'}`}>
+    <div className={`s-page sb-layout${panel ? '' : ' sb-tutup'}${polos ? ' polos' : ''}`}>
       <LatarKabur redup />
-      <div className="sb-bg" aria-hidden="true"><BannerKertas depan="#F3EEE3" className="sb-banner" /></div>
+      {!polos && <div className="sb-bg" aria-hidden="true"><BannerKertas depan="#F3EEE3" className="sb-banner" /></div>}
       <aside className={`sb${laci ? ' laci' : ''}`} aria-label="Menu staf">
         <div className="sb-rail">
           <Link to={base} className="sb-logo" aria-label="UNICeRM"><Aster size={22} /></Link>
@@ -182,11 +182,11 @@ export function StaffShell({ title, desc, actions, children }) {
           <div className="s-bar sb-bar-mob">
             <div className="row" style={{ gap: 10 }}>
               <button className="ghost-btn" aria-label="Buka menu" aria-expanded={laci} onClick={() => { aturPanel(true); setLaci(true); }}><Icon name="menu" /></button>
-              <Link to={base} className="row" style={{ textDecoration: 'none', color: '#fff', gap: 8 }}><Aster /><span className="wordmark" style={{ fontSize: 22 }}>UNICeRM</span></Link>
+              <Link to={base} className="row" style={{ textDecoration: 'none', color: polos ? 'var(--ink)' : '#fff', gap: 8 }}><Aster /><span className="wordmark" style={{ fontSize: 22 }}>UNICeRM</span></Link>
             </div>
-            <div className="row" style={{ gap: 8 }}><Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link><MenuProfil gelap /></div>
+            <div className="row" style={{ gap: 8 }}><Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link><MenuProfil gelap={!polos} /></div>
           </div>
-          <div className="s-atas"><Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link><MenuProfil gelap /></div>
+          <div className="s-atas"><Link to={`${base}/notifikasi`} className="ghost-btn" aria-label={`Notifikasi${n ? `, ${n} belum dibaca` : ''}`}><Icon name="bell" />{n > 0 && <span className="dot" />}</Link><MenuProfil gelap={!polos} /></div>
           <div className="s-title">
             <div><h1>{title}</h1>{desc && <p>{desc}</p>}</div>
             {actions && <div className="row wrap">{actions}</div>}
